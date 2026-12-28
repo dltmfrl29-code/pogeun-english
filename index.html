@@ -1357,6 +1357,7 @@
       callSession: null,
       listening: false,
       speaking: false,
+      micLang: 'en-US',
       showKoHint: false,
       showCallSub: false,
       showCallHelp: false,
@@ -1754,7 +1755,7 @@
       }
       try {
         const rec = new SR();
-        rec.lang = 'en-US';
+        rec.lang = state.micLang || 'en-US';
         rec.interimResults = false;
         rec.maxAlternatives = 1;
         window.__activeSR = rec;
@@ -1763,15 +1764,26 @@
         rec.onresult = (e) => {
           const text = e.results?.[0]?.[0]?.transcript || '';
           window.__activeSR = null;
+          window.__micRetries = 0;
           state.listening = false;
           renderCallOnly();
           if (text) onText(text);
         };
-        rec.onerror = () => {
+        rec.onerror = (ev) => {
           window.__activeSR = null;
           state.listening = false;
           renderCallOnly();
-          showToast('잘 못 들었어요! 다시 말하거나 🎤 눌러 주세요 😊');
+          // 불통 방지: 못 알아들어도 통화 중이면 선생님이 다정하게 다시 물어보며 연결 유지!
+          if (state.callSession && state.callSession.phase === 'connected' && (ev.error === 'no-speech' || ev.error === 'nomatch')) {
+            window.__micRetries = (window.__micRetries || 0) + 1;
+            if (window.__micRetries <= 2) {
+              speakEn("Sorry, I didn't quite catch that! Could you say it one more time?", () => {
+                if (state.callSession && state.callSession.phase === 'connected') startMic(onText);
+              });
+              return;
+            }
+          }
+          showToast('잘 못 들었어요! 🎤 버튼을 다시 눌러 말해 주세요 😊');
         };
         rec.onend = () => {
           window.__activeSR = null;
@@ -2227,6 +2239,10 @@
               <div class="call-btn-label">다시 듣기</div>
             </div>
             <div>
+              <button type="button" class="call-circle-btn sub" style="width:46px;height:46px;font-size:12px;font-weight:800;" data-act="toggle-mic-lang" title="마이크 언어 전환">${state.micLang === 'ko-KR' ? '한' : 'EN'}</button>
+              <div class="call-btn-label">${state.micLang === 'ko-KR' ? '한국어 인식' : '영어 인식'}</div>
+            </div>
+            <div>
               <button type="button" id="call-mic-btn" class="call-circle-btn" style="background:${state.listening ? 'linear-gradient(135deg,#ff5a52,#e0352d)' : 'rgba(255,255,255,0.96)'};color:${state.listening ? '#fff' : '#5b463e'};border:${state.listening ? 'none' : '1.5px solid #e6d5c9'};box-shadow:${state.listening ? '0 0 0 8px rgba(224,53,45,0.22)' : '0 4px 12px rgba(0,0,0,0.08)'};" data-act="tap-mic">🎤</button>
               <div class="call-btn-label" id="call-mic-label" style="color:${state.listening ? '#d13a32' : '#6b554c'};">${state.listening ? '마이크 ON' : '마이크 OFF'}</div>
             </div>
@@ -2633,38 +2649,41 @@
         const lastPrompt = s.curEn || '';
         s.history.push({ who: 'me', en: clean, ko: '' });
         s.aiContents.push({ role: 'user', parts: [{ text: clean }] });
+        const turnNum = s.step + 1;
+        const turnReward = turnNum >= 11 ? 3 : 1;
         s.step += 1;
         render();
         try {
-          const judgePrompt = `${agePrompt(me())}\nIMPORTANT: Respond ONLY in valid JSON (no markdown fences) with these exact keys: {"reply":"your natural spoken response to keep the call going","pts":0 or 5 or 10 or 15,"tier":"short Korean badge","better":"optional natural English phrasing","tip":"short Korean tip"}.\nSTRICT point rule for "pts":\n- 0 if the reply does NOT fit the situation, is off-topic, just filler ("hmm"/"um"), random noise, or pure Korean without trying English ("😅 상황에 안 맞아 0P").\n- 5 if it fits the situation in simple/partial English ("💪 알맞아요!").\n- 10 if it fits naturally in a good sentence ("👏 좋아요!").\n- 15 if it fits very naturally with rich detail ("🌟 훌륭해요!").`;
+          const judgePrompt = `${agePrompt(me())}\nIMPORTANT: Respond ONLY in valid JSON (no markdown fences) with these exact keys: {"reply":"your natural spoken response to keep the call going","fit":true or false,"tier":"short Korean badge","better":"optional natural English phrasing","tip":"short Korean tip"}.\nSTRICT rule for "fit":\n- false if off-topic, just filler ("hmm"/"um"), random noise, or pure Korean saying "I don't know" without trying.\n- true if the learner's reply fits the conversation situation (even simple English!).\nIf the learner says in Korean that they don't know or asks what to say, respond warmly in Korean + easy English inside "reply" so the conversation NEVER gets stuck.`;
           const raw = await callGemini(judgePrompt, s.aiContents);
           let aiText = '';
-          let pts = 0;
+          let fit = false;
           let tier = '😅 다시 도전';
           let better = '';
           let tip = '질문 상황에 맞는 영어로 한 마디 더 말해 보세요!';
           try {
             const parsed = JSON.parse((raw || '').replace(/```json|```/g, '').trim());
             aiText = (parsed.reply || '').trim();
-            pts = [0, 5, 10, 15].includes(Number(parsed.pts)) ? Number(parsed.pts) : 0;
-            tier = parsed.tier || (pts >= 15 ? '🌟 훌륭해요!' : pts >= 10 ? '👏 좋아요!' : pts >= 5 ? '💪 알맞아요!' : '😅 다시 도전');
+            fit = parsed.fit === true || Number(parsed.pts) > 0;
+            tier = parsed.tier || (fit ? (turnNum >= 11 ? '🔥 10턴 돌파!' : '💪 알맞아요!') : '😅 다시 도전');
             better = parsed.better || '';
             tip = parsed.tip || '';
           } catch (pe) {
             aiText = (raw || '').trim();
-            pts = 0;
+            fit = false;
           }
-          if (!aiText) aiText = "Oh, tell me a little more about that!";
-          if (pts > 0) {
-            addPoints(pts, tier);
+          if (!aiText) aiText = "No worries! Let's try that again—what do you think?";
+          const earned = fit ? turnReward : 0;
+          if (earned > 0) {
+            addPoints(earned, `${tier} (${turnNum}턴째)`);
           } else {
             showToast(`${tier} · 상황에 맞는 대답일 때만 포인트가 올라요! (0P)`);
           }
           recordFeedback(lastPrompt, clean, better, tip, {
             tier,
-            pts,
-            total: pts,
-            color: pts >= 15 ? 'mint' : pts >= 10 ? 'butter' : pts >= 5 ? 'peach' : 'peach',
+            pts: earned,
+            total: earned,
+            color: earned >= 3 ? 'mint' : earned >= 1 ? 'butter' : 'peach',
           });
           s.curEn = aiText;
           s.lesson.turns = [{ en: aiText, ko: '' }];
@@ -2678,7 +2697,16 @@
             }
           });
         } catch (e) {
-          showToast(`AI 오류: ${String(e.message || e).slice(0, 48)}`);
+          // AI가 잠깐 지연·오류나도 통화가 절대 불통이 되지 않도록 자연스럽게 이어 가기!
+          const fallback = "Sorry, I missed that for a second! Could you tell me again?";
+          s.curEn = fallback;
+          render();
+          speakEn(fallback, () => {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SR && state.callSession && state.callSession.phase === 'connected') {
+              startMic((spoken) => submitReply(spoken));
+            }
+          });
         }
         return;
       }
@@ -2910,18 +2938,17 @@
         saveCloud(KEYS.profiles, state.profiles);
         state.showKoHint = true;
         if (s.mode === 'free' && state.geminiKey) {
-          s.lastHint = '맞춤 힌트를 준비 중이에요...';
+          s.lastHint = '상황 설명을 불러오는 중이에요...';
           render();
           callGemini(
-            'You are a Korean-English phone call helper. Given the tutor\'s last English message, respond ONLY in these exact 3 short Korean/English lines:\n질문 뜻: (짧은 한국어 해석)\n추천 답: "(natural easy English reply)"\n뜻: (추천 답의 짧은 한국어 뜻)',
+            'You are a Korean phone-call situation helper. Given the tutor\'s last English message, DO NOT give an example English answer. Explain in 1-2 short, clear Korean sentences ONLY what situation this is and what the tutor is asking/expecting. Start with "상황: ".',
             [{ role: 'user', parts: [{ text: s.curEn || '' }] }]
           )
             .then(h => { s.lastHint = h; render(); })
-            .catch(() => { s.lastHint = '질문 뜻: 편하게 대답해 보세요!\n추천 답: "It was really fun!"\n뜻: 정말 재미있었어요!'; render(); });
+            .catch(() => { s.lastHint = '상황: 방금 선생님이 건넨 말에 편하게 내 생각으로 대답하는 상황이에요!'; render(); });
         } else {
           const curT = s.lesson?.turns?.[s.step];
-          const ex = curT?.choices?.[0];
-          s.lastHint = curT ? `질문 뜻: ${curT.ko}\n추천 답: "${ex?.en || ''}"\n뜻: ${ex?.ko || ''}` : '떠오르는 단어부터 편하게 말해 보세요!';
+          s.lastHint = curT ? `상황: ${curT.ko}` : '상황: 선생님의 말에 맞춰 자유롭게 대답해 보세요!';
           render();
         }
         showToast('-5P · 한국어 힌트를 열어 드렸어요! 💡');
@@ -2941,6 +2968,17 @@
         const cur = s?.lesson?.turns?.[s.step];
         const choice = cur?.choices?.[Number(el.dataset.idx)];
         if (choice) submitReply(choice.en);
+        return;
+      }
+      if (act === 'toggle-mic-lang') {
+        state.micLang = state.micLang === 'ko-KR' ? 'en-US' : 'ko-KR';
+        if (state.listening && window.__activeSR) {
+          try { window.__activeSR.stop(); } catch (err) {}
+          window.__activeSR = null;
+          state.listening = false;
+        }
+        render();
+        showToast(state.micLang === 'ko-KR' ? '🇰🇷 한국어 말하기 모드 (모르겠어요 등 OK!)' : '🇺🇸 영어 말하기 모드');
         return;
       }
       if (act === 'tap-mic') {
