@@ -2524,24 +2524,23 @@
       return `
         <div class="card" style="background:linear-gradient(135deg,#fff5eb,#f5f0ff);">
           <div style="display:flex;align-items:center;gap:12px;">
-            <img src="tutor-owl.png" style="width:68px;height:68px;object-fit:contain;" />
-            <div>
-              <h2 class="card-title" style="margin:0 0 3px;">📞 부엉이 선생님과 전화영어</h2>
-              <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.45;">
-                ${state.geminiKey ? '<strong style="color:#2b7a68;">🤖 자유 대화 모드 ON!</strong> 진짜 수다 떨듯 말해 보세요.' : '주제를 눌러 바로 시작! (자유 대화는 프로필에 무료 API 키 연결)'}<br/>
-                1~10턴 <strong>+1/+2/+3P</strong> · 11턴+ <strong>2배!</strong> · 복습 미션 <strong>+10P</strong>
+            <img src="tutor-owl.png" style="width:60px;height:60px;object-fit:contain;flex-shrink:0;" />
+            <div style="min-width:0;">
+              <h2 class="card-title" style="margin:0 0 3px;font-size:17px;">📞 부엉이 선생님</h2>
+              <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.4;word-break:keep-all;">
+                ${state.geminiKey ? '<strong style="color:#2b7a68;">자유 대화 ON</strong> · 11턴+ 포인트 2배 · 복습 +10P' : '프로필에 API 키 연결 시 자유 대화 ON'}
               </div>
             </div>
           </div>
-          <div style="margin-top:10px;">
-            <div style="font-size:11.5px;font-weight:700;color:var(--ink-soft);margin-bottom:5px;">자유대화 소통 난이도</div>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="btn btn-sm ${freeDiff === 'starter' ? 'btn-primary' : 'btn-soft'}" style="flex:1;padding:7px 4px;font-size:11.5px;" data-act="set-free-diff" data-diff="starter">기초 (+1/+2P)<br/><span style="font-size:10px;opacity:0.85;">유치원</span></button>
-              <button type="button" class="btn btn-sm ${freeDiff === 'elem' ? 'btn-primary' : 'btn-soft'}" style="flex:1;padding:7px 4px;font-size:11.5px;" data-act="set-free-diff" data-diff="elem">초급 (+2/+4P)<br/><span style="font-size:10px;opacity:0.85;">초등</span></button>
-              <button type="button" class="btn btn-sm ${freeDiff === 'mid' ? 'btn-primary' : 'btn-soft'}" style="flex:1;padding:7px 4px;font-size:11.5px;" data-act="set-free-diff" data-diff="mid">중급 (+3/+6P)<br/><span style="font-size:10px;opacity:0.85;">중·고등</span></button>
+          <div style="margin-top:12px;">
+            <div style="font-size:11.5px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;">난이도 선택</div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-sm ${freeDiff === 'starter' ? 'btn-primary' : 'btn-soft'}" style="flex:1;flex-direction:column;gap:2px;padding:9px 4px;line-height:1.25;white-space:nowrap;" data-act="set-free-diff" data-diff="starter"><span style="font-size:13.5px;font-weight:800;">기초</span><span style="font-size:10px;opacity:0.9;">유치원 · +1/+2P</span></button>
+              <button type="button" class="btn btn-sm ${freeDiff === 'elem' ? 'btn-primary' : 'btn-soft'}" style="flex:1;flex-direction:column;gap:2px;padding:9px 4px;line-height:1.25;white-space:nowrap;" data-act="set-free-diff" data-diff="elem"><span style="font-size:13.5px;font-weight:800;">초급</span><span style="font-size:10px;opacity:0.9;">초등 · +2/+4P</span></button>
+              <button type="button" class="btn btn-sm ${freeDiff === 'mid' ? 'btn-primary' : 'btn-soft'}" style="flex:1;flex-direction:column;gap:2px;padding:9px 4px;line-height:1.25;white-space:nowrap;" data-act="set-free-diff" data-diff="mid"><span style="font-size:13.5px;font-weight:800;">중급</span><span style="font-size:10px;opacity:0.9;">중·고등 · +3/+6P</span></button>
             </div>
           </div>
-          <button type="button" class="btn btn-mint btn-block" style="margin-top:10px;" data-act="start-free-call">✨ 아무 주제로 자유 수다 전화 걸기</button>
+          <button type="button" class="btn btn-mint btn-block" style="margin-top:12px;" data-act="start-free-call">✨ 자유 수다 전화 걸기</button>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 4px 6px;">
@@ -2562,7 +2561,7 @@
                   <span class="topic-title" style="margin:0;">${escapeHtml(l.title)}</span>
                   <span class="badge ${badgeCls}">${escapeHtml(badgeText)}</span>
                 </div>
-                <div class="topic-desc">${escapeHtml(l.desc)}${cnt >= 1 ? ' · 다시 하면 난이도가 올라가요!' : ''}</div>
+                <div class="topic-desc" style="word-break:keep-all;">${escapeHtml(l.desc)}${cnt >= 1 ? ' · 다시 하면 난이도 ↑' : ''}</div>
               </div>
               <span style="font-size:20px;">📞</span>
             </div>
