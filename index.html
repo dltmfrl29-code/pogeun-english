@@ -1430,11 +1430,11 @@
       return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    function showToast(msg) {
+    function showToast(msg, ms) {
       const root = document.getElementById('toast-root');
       root.innerHTML = `<div class="toast">${escapeHtml(msg)}</div>`;
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { root.innerHTML = ''; }, 2400);
+      window.__toastTimer = setTimeout(() => { root.innerHTML = ''; }, ms || 4200);
     }
 
     function me() {
@@ -2263,6 +2263,7 @@
             </div>
             ${state.liveTranscript ? `<div style="font-size:12px;color:#2b7a68;background:rgba(255,255,255,0.82);padding:4px 12px;border-radius:999px;margin-bottom:6px;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">“${escapeHtml(state.liveTranscript)}”</div>` : ''}
 
+            ${s.lastCoachMsg ? `<div class="phone-caption-pill" style="background:#fffaf2;border-color:#f2d7b6;font-size:13.5px;margin-bottom:8px;text-align:left;max-width:92%;">${escapeHtml(s.lastCoachMsg)}</div>` : ''}
             ${state.showCallSub && cur ? `
               <div class="phone-caption-pill">
                 ${escapeHtml(s.mode === 'free' ? (s.curEn || cur.en) : cur.en)}
@@ -2697,6 +2698,15 @@
       if (!clean) return;
       if (s.mode === 'free') {
         const lastPrompt = s.curEn || '';
+        // 한국어 인식 모드 사용 시 -1P 차감!
+        if (state.micLang === 'ko-KR') {
+          const pCur = me();
+          if (pCur && (pCur.points || 0) >= 1) {
+            pCur.points -= 1;
+            saveCloud(KEYS.profiles, state.profiles);
+            showToast('🇰🇷 한국어 인식 -1P', 3500);
+          }
+        }
         s.history.push({ who: 'me', en: clean, ko: '' });
         s.aiContents.push({ role: 'user', parts: [{ text: clean }] });
         const turnNum = s.step + 1;
@@ -2727,11 +2737,14 @@
           if (!aiText) aiText = "No worries! Let's try that again—what do you think?";
           const earned = fit ? turnReward : 0;
           if (earned > 0) {
+            s.lastCoachMsg = `${tier} +${earned}P (${turnNum}턴째)` + (better ? ` · 💡 "${better}"` : '');
             addPoints(earned, `${tier} (${turnNum}턴째)`);
           } else if (better) {
-            showToast(`💡 이때는 "${better}"처럼 말해 보세요! (0P)`);
+            s.lastCoachMsg = `💡 이때는 "${better}"처럼 말해 보세요! (0P)`;
+            showToast(s.lastCoachMsg, 5500);
           } else {
-            showToast(`💡 ${tip || '한 마디만 더 상황에 맞게 말해 볼까요?'} (0P)`);
+            s.lastCoachMsg = `💡 ${tip || '한 마디만 더 상황에 맞게 말해 볼까요?'} (0P)`;
+            showToast(s.lastCoachMsg, 5500);
           }
           recordFeedback(lastPrompt, clean, better, tip, {
             tier,
@@ -3026,6 +3039,13 @@
         return;
       }
       if (act === 'toggle-mic-lang') {
+        if (state.micLang !== 'ko-KR') {
+          const pCur = me();
+          if (pCur && (pCur.points || 0) < 1) {
+            showToast('한국어 인식에는 최소 1P가 필요해요! (영어로 도전해 보세요 💪)', 4500);
+            return;
+          }
+        }
         state.micLang = state.micLang === 'ko-KR' ? 'en-US' : 'ko-KR';
         if (state.listening && window.__activeSR) {
           try { window.__activeSR.stop(); } catch (err) {}
@@ -3033,7 +3053,7 @@
           state.listening = false;
         }
         render();
-        showToast(state.micLang === 'ko-KR' ? '🇰🇷 한국어 말하기 모드 (모르겠어요 등 OK!)' : '🇺🇸 영어 말하기 모드');
+        showToast(state.micLang === 'ko-KR' ? '🇰🇷 한국어 인식 ON (말할 때마다 -1P)' : '🇺🇸 영어 인식 ON (무료!)', 4000);
         return;
       }
       if (act === 'tap-mic') {
