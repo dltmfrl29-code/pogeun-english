@@ -1,0 +1,2548 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>포근영어 펫 · 그림동화 영어회화</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-cream: #fff9f1;
+      --bg-blush: #fff0eb;
+      --card: rgba(255, 255, 255, 0.92);
+      --card-solid: #ffffff;
+      --ink: #4a3731;
+      --ink-soft: #7f675e;
+      --ink-muted: #a69087;
+      --peach: #ff9c82;
+      --peach-deep: #f07b61;
+      --mint: #89c9b8;
+      --mint-deep: #5aa896;
+      --butter: #ffe399;
+      --lavender: #cbb8f5;
+      --sky: #9ec8f0;
+      --line: #eedfd4;
+      --shadow: 0 10px 26px rgba(120, 82, 62, 0.10);
+      --radius: 22px;
+      --radius-sm: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      font-family: 'Gowun Batang', 'Hahmlet', 'Nunito', 'Apple SD Gothic Neo', sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #fff5eb 0%, #f8f2ff 50%, #effaf5 100%);
+      min-height: 100dvh;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: 14px 14px 92px;
+      position: relative;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 6px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 19px;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-dot {
+      width: 34px; height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ffe2c8, #ffd0e0);
+      display: grid; place-items: center;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(240, 123, 97, 0.22);
+    }
+
+    .pill-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill {
+      background: var(--card-solid);
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 4px 10px rgba(120, 82, 62, 0.06);
+      cursor: pointer;
+    }
+
+    .stat-pill.pts {
+      background: linear-gradient(135deg, #fff8dc, #ffefc2);
+      border-color: #f3d689;
+      color: #8c5c00;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-sub {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin: 0 0 12px;
+      line-height: 1.55;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f2ebe6;
+      color: var(--ink-soft);
+    }
+    .badge.mint { background: #e3f5ef; color: #2b7a68; }
+    .badge.peach { background: #ffece6; color: #b84a33; }
+    .badge.butter { background: #fff5d6; color: #946200; }
+    .badge.lavender { background: #f0eaff; color: #5e44a3; }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, #ffa891, #f07b61);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(240, 123, 97, 0.30);
+    }
+    .btn-mint {
+      background: linear-gradient(135deg, #9ad6c6, #64b3a0);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(90, 168, 150, 0.25);
+    }
+    .btn-soft {
+      background: #f8f1ea;
+      color: var(--ink);
+      border: 1.5px solid var(--line);
+    }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 12px; }
+
+    /* Profile selector */
+    .profile-hero {
+      text-align: center;
+      padding: 18px 14px 8px;
+    }
+    .profile-hero img {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 14px rgba(120, 82, 62, 0.14));
+      animation: floatGentle 3.4s ease-in-out infinite;
+    }
+    .profile-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .profile-card {
+      background: var(--card-solid);
+      border: 2px solid var(--line);
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(120, 82, 62, 0.06);
+      text-align: left;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .profile-card:active { transform: scale(0.98); }
+    .profile-card:hover { border-color: var(--peach); }
+    .profile-avatar {
+      width: 58px; height: 58px;
+      border-radius: 18px;
+      display: grid; place-items: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+    .profile-info { flex: 1; }
+    .profile-name { font-size: 17px; font-weight: 700; margin-bottom: 3px; }
+    .profile-meta { font-size: 12px; color: var(--ink-soft); }
+
+    /* Pet Meadow Scene */
+    .meadow-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 2px solid #e7d9ca;
+      box-shadow: var(--shadow);
+      background: url('bg-meadow.jpg') center/cover no-repeat;
+      margin-bottom: 14px;
+    }
+
+    .meadow-house {
+      position: absolute;
+      left: 8%;
+      bottom: 24%;
+      width: 28%;
+      max-width: 122px;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 10px rgba(80, 58, 40, 0.22));
+    }
+
+    .meadow-pet-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: 13%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: left 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95), bottom 0.6s ease;
+      will-change: left, transform;
+    }
+
+    .meadow-shadow {
+      width: 82px;
+      height: 16px;
+      border-radius: 50%;
+      background: rgba(65, 55, 38, 0.20);
+      margin-top: -12px;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .meadow-pet-flip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.28s ease;
+    }
+    .meadow-pet-flip.face-right { transform: scaleX(-1); }
+
+    .meadow-pet {
+      width: 128px;
+      height: 128px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(72, 54, 38, 0.16));
+      animation: tamaBreath 2.6s ease-in-out infinite;
+    }
+    .meadow-pet.walking { animation: tamaWaddle 0.52s ease-in-out infinite; }
+    .meadow-pet.bounce { animation: petBounce 0.62s ease; }
+
+    .meadow-mood-icon {
+      position: absolute;
+      top: -18px;
+      right: -8px;
+      font-size: 20px;
+      pointer-events: none;
+      animation: moodPop 2.4s ease-in-out infinite;
+    }
+
+    /* Real Phone Call Screen (Incoming & Active Voice Call) */
+    .phone-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      max-width: 480px;
+      margin: 0 auto;
+      background: radial-gradient(circle at 50% 24%, #fff3e6 0%, #f5e6f8 46%, #d9e8f0 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 44px 24px calc(34px + env(safe-area-inset-bottom));
+      text-align: center;
+    }
+    .phone-caller-top { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .phone-status {
+      font-size: 14px; font-weight: 700; color: #7a5c54;
+      background: rgba(255,255,255,0.72);
+      padding: 5px 14px; border-radius: 999px;
+      border: 1px solid rgba(220,196,184,0.8);
+    }
+    .phone-name { font-size: 26px; font-weight: 700; color: #3d2c26; margin-top: 4px; }
+    .phone-timer { font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 800; color: #6e5951; letter-spacing: 0.6px; }
+    .phone-avatar-ring {
+      width: 176px; height: 176px; border-radius: 50%;
+      background: rgba(255,255,255,0.82);
+      border: 4px solid rgba(255, 198, 178, 0.85);
+      display: grid; place-items: center;
+      box-shadow: 0 14px 36px rgba(120, 82, 62, 0.16);
+      position: relative;
+      margin: 12px 0;
+    }
+    .phone-avatar-ring.ringing { animation: ringPulse 1.2s infinite; }
+    .phone-avatar-ring.speaking { animation: ringPulse 0.85s infinite; border-color: #7cc4b0; }
+    .phone-avatar-ring img { width: 146px; height: 146px; object-fit: contain; }
+    .wave-bars {
+      display: flex; align-items: center; justify-content: center; gap: 5px; height: 28px; margin-top: 6px;
+    }
+    .wave-bars span {
+      width: 5px; height: 8px; border-radius: 999px;
+      background: #89c9b8;
+      animation: waveIdle 1.2s ease-in-out infinite;
+    }
+    .wave-bars.active span { background: #f07b61; animation: waveTalk 0.55s ease-in-out infinite; }
+    .wave-bars.listen span { background: #5aa896; animation: waveTalk 0.45s ease-in-out infinite; }
+    .wave-bars span:nth-child(2) { animation-delay: 0.12s; }
+    .wave-bars span:nth-child(3) { animation-delay: 0.24s; }
+    .wave-bars span:nth-child(4) { animation-delay: 0.36s; }
+    .wave-bars span:nth-child(5) { animation-delay: 0.48s; }
+
+    .phone-caption-pill {
+      background: rgba(255,255,255,0.88);
+      border: 1.5px solid #e9d9cd;
+      border-radius: 18px;
+      padding: 12px 16px;
+      max-width: 94%;
+      font-family: 'Nunito', 'Gowun Batang', sans-serif;
+      font-size: 16px; font-weight: 700; color: #3d2c26; line-height: 1.45;
+      box-shadow: 0 6px 16px rgba(100, 70, 50, 0.08);
+    }
+    .phone-controls {
+      display: flex; align-items: center; justify-content: center; gap: 28px; width: 100%;
+    }
+    .call-circle-btn {
+      width: 68px; height: 68px; border-radius: 50%; border: none;
+      display: grid; place-items: center; font-size: 26px; cursor: pointer;
+      color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.16);
+      transition: transform 0.12s ease;
+    }
+    .call-circle-btn:active { transform: scale(0.93); }
+    .call-circle-btn.answer { background: linear-gradient(135deg, #6cd1a2, #38ad78); animation: ringPulseGreen 1.3s infinite; }
+    .call-circle-btn.hangup { background: linear-gradient(135deg, #ff8577, #e05246); }
+    .call-circle-btn.sub {
+      width: 54px; height: 54px; font-size: 20px;
+      background: rgba(255,255,255,0.92); color: #5b463e;
+      border: 1.5px solid #e6d5c9; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .call-btn-label { font-size: 11.5px; color: #6b554c; font-weight: 700; margin-top: 6px; }
+    .call-help-drawer {
+      width: 100%;
+      background: rgba(255,255,255,0.94);
+      border: 1.5px solid #e8d8cc;
+      border-radius: 20px;
+      padding: 12px;
+      text-align: left;
+      max-height: 36dvh;
+      overflow-y: auto;
+    }
+
+    .meadow-nameplate {
+      position: absolute;
+      top: 10px; left: 10px;
+      background: rgba(255, 253, 248, 0.90);
+      border: 1.5px solid #e6d6c7;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    .meadow-speech {
+      position: absolute;
+      top: 10px; right: 10px;
+      max-width: 56%;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid #edd9ce;
+      border-radius: 16px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      box-shadow: 0 4px 12px rgba(90, 60, 40, 0.12);
+    }
+
+    .heart-burst {
+      position: absolute;
+      top: -12px;
+      font-size: 24px;
+      pointer-events: none;
+      animation: floatUp 1s ease-out forwards;
+    }
+
+    .meadow-poop {
+      position: absolute;
+      bottom: 12%;
+      font-size: 28px;
+      cursor: pointer;
+      filter: drop-shadow(0 4px 6px rgba(60, 42, 28, 0.25));
+      transition: transform 0.14s ease;
+      z-index: 10;
+      user-select: none;
+      animation: floatGentle 2.2s ease-in-out infinite;
+    }
+    .meadow-poop:active { transform: scale(1.35); }
+    .meter-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .meter {
+      background: #fffcf8;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 6px 5px;
+      text-align: center;
+    }
+    .meter-label { font-size: 10px; color: var(--ink-soft); margin-bottom: 4px; font-weight: 700; }
+    .meter-bar { height: 7px; border-radius: 999px; background: #f1e6dd; overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    /* Topic list */
+    .topic-card {
+      background: var(--card-solid);
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .topic-card:active { transform: scale(0.98); }
+    .topic-card:hover { border-color: var(--mint); }
+    .topic-icon {
+      width: 48px; height: 48px;
+      border-radius: 16px;
+      display: grid; place-items: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .topic-body { flex: 1; }
+    .topic-title { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+    .topic-desc { font-size: 12px; color: var(--ink-soft); line-height: 1.4; }
+
+    /* Call Screen */
+    .call-header {
+      text-align: center;
+      padding: 14px 12px;
+      background: linear-gradient(180deg, #fff4eb, #ffffff);
+      border: 1.5px solid var(--line);
+      border-radius: 24px;
+      margin-bottom: 12px;
+    }
+    .tutor-ring {
+      width: 114px; height: 114px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fffdf9 40%, #ffe8db 100%);
+      border: 3px solid #ffd4c4;
+      display: grid; place-items: center;
+      position: relative;
+    }
+    .tutor-ring.speaking {
+      animation: ringPulse 1.1s ease-in-out infinite;
+    }
+    .tutor-ring img {
+      width: 96px; height: 96px; object-fit: contain;
+    }
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .bubble-row { display: flex; gap: 8px; align-items: flex-end; }
+    .bubble-row.me { justify-content: flex-end; }
+    .msg {
+      max-width: 84%;
+      padding: 11px 14px;
+      border-radius: 18px;
+      font-size: 14.5px;
+      line-height: 1.5;
+      font-family: 'Nunito', 'Gowun Batang', sans-serif;
+    }
+    .msg.tutor {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-bottom-left-radius: 6px;
+    }
+    .msg.me {
+      background: linear-gradient(135deg, #d7f2ea, #c2ebe0);
+      border: 1.5px solid #a8dfd0;
+      border-bottom-right-radius: 6px;
+    }
+    .msg-ko { font-size: 12px; color: var(--ink-soft); margin-top: 4px; font-family: 'Gowun Batang', sans-serif; }
+    .say-chips { display: flex; flex-direction: column; gap: 7px; margin: 10px 0; }
+    .say-chip {
+      background: #fffaf4;
+      border: 1.5px dashed #e2c9b8;
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 13.5px;
+      font-family: 'Nunito', 'Gowun Batang', sans-serif;
+      cursor: pointer;
+    }
+    .say-chip strong { display: block; color: var(--ink); }
+    .say-chip span { font-size: 11.5px; color: var(--ink-soft); font-family: 'Gowun Batang', sans-serif; }
+
+    .mic-row {
+      display: flex; gap: 8px; align-items: center; margin-top: 8px;
+    }
+    .mic-btn {
+      width: 54px; height: 54px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #ff9d87, #ee6c57);
+      color: #fff;
+      font-size: 22px;
+      flex-shrink: 0;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(238, 108, 87, 0.32);
+    }
+    .mic-btn.listening {
+      animation: ringPulse 0.9s infinite;
+      background: linear-gradient(135deg, #74c4b0, #489d8a);
+    }
+    .text-input {
+      flex: 1;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    /* Vocab review */
+    .vocab-card {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .vocab-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .vocab-word { font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 800; color: #3d2c26; }
+    .vocab-pron { font-size: 12px; color: var(--peach-deep); font-weight: 700; }
+    .vocab-line { font-size: 13px; color: var(--ink-soft); margin: 4px 0; line-height: 1.5; }
+    .video-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      margin-top: 8px;
+      background: #fff2ef;
+      color: #c84b36;
+      border: 1px solid #f7cfc6;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    /* Shop & Adopt Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .shop-item {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .shop-item img {
+      width: 82px; height: 82px; object-fit: contain;
+    }
+    .shop-name { font-size: 14px; font-weight: 700; }
+    .shop-desc { font-size: 11px; color: var(--ink-soft); line-height: 1.35; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255, 252, 247, 0.96);
+      border-top: 1.5px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 40;
+      backdrop-filter: blur(10px);
+    }
+    .nav-btn {
+      border: none;
+      background: none;
+      padding: 6px 2px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+    .nav-btn .ico { font-size: 20px; }
+    .nav-btn.active {
+      color: var(--peach-deep);
+      background: #fff1eb;
+    }
+
+    /* Modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(60, 42, 34, 0.38);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 80;
+      padding: 14px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 452px;
+      background: #fffaf4;
+      border-radius: 26px;
+      padding: 20px 18px 22px;
+      border: 2px solid var(--line);
+      box-shadow: 0 20px 44px rgba(60, 40, 28, 0.22);
+      max-height: 86dvh;
+      overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      background: rgba(74, 55, 49, 0.94);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 120;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      white-space: nowrap;
+    }
+
+    .hidden { display: none !important; }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes petBounce {
+      0% { transform: scale(1) translateY(0); }
+      35% { transform: scale(1.08, 0.92) translateY(4px); }
+      65% { transform: scale(0.95, 1.07) translateY(-16px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    @keyframes ringPulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 156, 130, 0.55); }
+      70% { box-shadow: 0 0 0 14px rgba(255, 156, 130, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 156, 130, 0); }
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-48px) scale(1.3); }
+    }
+    @keyframes tamaBreath {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      50% { transform: translateY(-4px) scale(1.03, 0.97); }
+    }
+    @keyframes tamaWaddle {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      25% { transform: translateY(-9px) rotate(0deg); }
+      50% { transform: translateY(0) rotate(3deg); }
+      75% { transform: translateY(-9px) rotate(0deg); }
+    }
+    @keyframes moodPop {
+      0%, 100% { transform: translateY(0) scale(0.95); opacity: 0.78; }
+      50% { transform: translateY(-7px) scale(1.12); opacity: 1; }
+    }
+    @keyframes waveIdle {
+      0%, 100% { height: 7px; opacity: 0.45; }
+      50% { height: 12px; opacity: 0.8; }
+    }
+    @keyframes waveTalk {
+      0%, 100% { height: 8px; }
+      50% { height: 26px; }
+    }
+    @keyframes ringPulseGreen {
+      0% { box-shadow: 0 0 0 0 rgba(56, 173, 120, 0.55); }
+      70% { box-shadow: 0 0 0 16px rgba(56, 173, 120, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 173, 120, 0); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+
+  <script>
+  (() => {
+    // ─────────────────────────────────────────────
+    // 1. Supabase 실시간 공유 (우리집 콕 프로젝트의 ep_* 키 분리 사용!)
+    // ─────────────────────────────────────────────
+    const SUPABASE_URL = 'https://qlcekaadnbszdtupubqs.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_8HLZ8vH77LcsiZeAAGJZEQ_KY2xWWrB';
+    let sb = null;
+    try {
+      if (window.supabase && SUPABASE_URL && SUPABASE_KEY) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (e) {}
+
+    const KEYS = {
+      profiles: 'ep_profiles',
+      progress: 'ep_progress',
+      pets: 'ep_pets',
+      vocab: 'ep_vocab',
+    };
+
+    const PET_CATALOG = [
+      { id: 'puppy', name: '크림 강아지', desc: '꼬리를 살랑살랑! 6가지 표정·액션 ✨', price: 30, img: 'pet-puppy.png', poses: { idle: 'pet-puppy.png', stretch: 'pet-puppy-stretch.png', yawn: 'pet-puppy-yawn.png', play: 'pet-puppy-play.png', eat: 'pet-puppy-eat.png', sleep: 'pet-puppy-sleep.png', sad: 'pet-puppy-sad.png' } },
+      { id: 'kitten', name: '복숭아 고양이', desc: '폭신한 말동무! 6가지 표정·액션 ✨', price: 30, img: 'pet-kitten.png', poses: { idle: 'pet-kitten.png', stretch: 'pet-kitten-stretch.png', yawn: 'pet-kitten-yawn.png', play: 'pet-kitten-play.png', eat: 'pet-kitten-eat.png', sleep: 'pet-kitten-sleep.png', sad: 'pet-kitten-sad.png' } },
+      { id: 'bunny', name: '클로버 토끼', desc: '행운 토끼! 6가지 표정·액션 ✨', price: 40, img: 'pet-bunny.png', poses: { idle: 'pet-bunny.png', stretch: 'pet-bunny-stretch.png', yawn: 'pet-bunny-yawn.png', play: 'pet-bunny-play.png', eat: 'pet-bunny-eat.png', sleep: 'pet-bunny-sleep.png', sad: 'pet-bunny-sad.png' } },
+      { id: 'duck', name: '노란 리본 오리', desc: '파란 리본 오리! 6가지 표정·액션 ✨', price: 40, img: 'pet-duck.png', poses: { idle: 'pet-duck.png', stretch: 'pet-duck-stretch.png', yawn: 'pet-duck-yawn.png', play: 'pet-duck-play.png', eat: 'pet-duck-eat.png', sleep: 'pet-duck-sleep.png', sad: 'pet-duck-sad.png' } },
+      { id: 'bear', name: '하늘 목도리 곰', desc: '포근한 곰돌이! 6가지 표정·액션 ✨', price: 50, img: 'pet-bear.png', poses: { idle: 'pet-bear.png', stretch: 'pet-bear-stretch.png', yawn: 'pet-bear-yawn.png', play: 'pet-bear-play.png', eat: 'pet-bear-eat.png', sleep: 'pet-bear-sleep.png', sad: 'pet-bear-sad.png' } },
+      { id: 'squirrel', name: '도토리 다람쥐', desc: '부지런한 친구! 6가지 표정·액션 ✨', price: 50, img: 'pet-squirrel.png', poses: { idle: 'pet-squirrel.png', stretch: 'pet-squirrel-stretch.png', yawn: 'pet-squirrel-yawn.png', play: 'pet-squirrel-play.png', eat: 'pet-squirrel-eat.png', sleep: 'pet-squirrel-sleep.png', sad: 'pet-squirrel-sad.png' } },
+    ];
+
+    const ITEM_CATALOG = [
+      { id: 'food', name: '별 사료', desc: '배부름 +35 · 친밀도 +10', price: 10, img: 'item-food.png', effect: { hunger: 35, love: 10, msg: '냠냠! 정말 맛있어요!' } },
+      { id: 'treat', name: '딸기 컵케이크', desc: '행복도 +30 · 친밀도 +15', price: 15, img: 'item-treat.png', effect: { happy: 30, love: 15, msg: '우와! 달콤해서 행복해요!' } },
+      { id: 'toy', name: '털실 공 장난감', desc: '행복도 +35 · 친밀도 +20', price: 20, img: 'item-toy.png', effect: { happy: 35, love: 20, msg: '데굴데굴~ 너무 재밌어요!' } },
+      { id: 'bath', name: '거품 목욕 세트', desc: '청결도 +45 · 응가 싹 청소!', price: 15, img: 'item-bath.png', effect: { clean: 45, happy: 15, clearPoops: true, msg: '보글보글~ 개운하고 향기로워요!' } },
+      { id: 'med', name: '비타민 약', desc: '건강도 +45 · 기운 번쩍!', price: 20, img: 'item-med.png', effect: { health: 45, happy: 10, msg: '으쌰으쌰! 이제 안 아파요!' } },
+      { id: 'house', name: '핑크 코티지 집', desc: '정원에 아기 집 배치 · 영구', price: 60, img: 'item-house.png', permanent: true, effect: { happy: 25, love: 30, msg: '나만의 예쁜 집이 생겼어요!' } },
+    ];
+
+    const AGE_GROUPS = [
+      { id: 'g3', label: '초등 3학년', sub: '2026년 기준 · 쉽고 신나는 생활 영어', emoji: '🐥', bg: '#fff3d6' },
+      { id: 'g5', label: '초등 5학년', sub: '2026년 기준 · 학교·친구·여행 회화', emoji: '🐰', bg: '#e8f4ff' },
+      { id: 'adult', label: '성인 (엄마)', sub: '카페·병원·여행·이웃 일상 회화', emoji: '🌷', bg: '#ffecf0' },
+    ];
+
+    // ─────────────────────────────────────────────
+    // 2. 연령·수준별 일상 회화 시나리오 & 복습 카드 데이터
+    // ─────────────────────────────────────────────
+    const LESSONS = {
+      g3: [
+        {
+          id: 'g3_snack',
+          icon: '🍓', bg: '#ffedf0',
+          level: 'Lv.1 입문',
+          title: '간식 고르기',
+          desc: '좋아하는 간식을 영어로 말하고 고마움을 표현해요.',
+          situation: '집에서 엄마/선생님과 간식을 고르는 상황',
+          videoQuery: 'english conversation snacks for kids elementary',
+          turns: [
+            {
+              en: "Hi! Are you hungry after school?",
+              ko: "안녕! 학교 끝나고 배고프니?",
+              choices: [
+                { en: "Yes, I am hungry!", ko: "네, 배고파요!" },
+                { en: "A little bit. What do we have?", ko: "조금요. 뭐 있어요?" },
+              ],
+            },
+            {
+              en: "We have strawberries and milk. Which one do you want?",
+              ko: "딸기랑 우유가 있어. 어떤 걸 먹을래?",
+              choices: [
+                { en: "I want strawberries, please!", ko: "딸기 주세요!" },
+                { en: "Can I have both?", ko: "둘 다 먹어도 돼요?" },
+              ],
+            },
+            {
+              en: "Sure! Here you go. Enjoy your snack!",
+              ko: "물론이지! 여기 있어. 맛있게 먹어!",
+              choices: [
+                { en: "Thank you! It looks yummy!", ko: "감사해요! 맛있어 보여요!" },
+                { en: "Yummy! Thanks a lot!", ko: "맛있겠다! 정말 고마워요!" },
+              ],
+            },
+          ],
+          vocab: [
+            { word: 'hungry', pron: '[헝그리]', meaning: '배고픈', similar: 'starving (무지 배고픈), have an appetite', example: 'I am hungry after school.', video: 'how to say I am hungry english kids' },
+            { word: 'both', pron: '[보쓰]', meaning: '둘 다', similar: 'all of them (전부), two together', example: 'Can I have both?', video: 'both english meaning kids sentence' },
+            { word: 'yummy', pron: '[야미]', meaning: '맛있는 (귀여운 표현)', similar: 'delicious (딜리셔스), tasty (테이스티)', example: 'It looks so yummy!', video: 'yummy delicious tasty kids english' },
+          ],
+          feedback: '간식을 부탁할 때 문장 끝에 "please"를 붙이면 훨씬 예쁘고 자연스러운 영어가 돼요!',
+        },
+        {
+          id: 'g3_morning',
+          icon: '☀️', bg: '#fff5d8',
+          level: 'Lv.1 입문',
+          title: '아침 인사와 기분 말하기',
+          desc: '오늘 기분과 날씨를 가볍게 주고받아요.',
+          situation: '아침에 일어나 가족·친구와 인사하는 상황',
+          videoQuery: 'good morning how are you today kids english',
+          turns: [
+            {
+              en: "Good morning! How do you feel today?",
+              ko: "좋은 아침! 오늘 기분이 어때?",
+              choices: [
+                { en: "I feel great today!", ko: "오늘 기분 최고예요!" },
+                { en: "I am a little sleepy.", ko: "조금 졸려요." },
+              ],
+            },
+            {
+              en: "Look outside! What is the weather like?",
+              ko: "밖을 봐! 오늘 날씨가 어때?",
+              choices: [
+                { en: "It is sunny and warm.", ko: "맑고 따뜻해요." },
+                { en: "It is cloudy today.", ko: "오늘은 흐려요." },
+              ],
+            },
+            {
+              en: "Have a wonderful day at school!",
+              ko: "학교에서 멋진 하루 보내!",
+              choices: [
+                { en: "Thank you! See you later!", ko: "고마워요! 이따 봐요!" },
+                { en: "You too! Bye-bye!", ko: "선생님도요! 안녕히 계세요!" },
+              ],
+            },
+          ],
+          vocab: [
+            { word: 'sleepy', pron: '[슬리피]', meaning: '졸린', similar: 'tired (피곤한), drowsy (나른한)', example: 'I am a little sleepy.', video: 'how do you feel sleepy happy kids english' },
+            { word: 'sunny', pron: '[써니]', meaning: '해가 쨍쨍한, 맑은', similar: 'bright (밝은), clear (쾌청한)', example: 'It is sunny and warm.', video: 'weather conversation sunny cloudy kids' },
+            { word: 'wonderful', pron: '[원더풀]', meaning: '멋진, 아주 좋은', similar: 'great (그레이트), lovely (러블리)', example: 'Have a wonderful day!', video: 'have a wonderful day english pronunciation' },
+          ],
+          feedback: '"See you later!"는 헤어질 때 가장 자주 쓰는 인사예요. 경쾌하게 말해 보세요!',
+        },
+        {
+          id: 'g3_play',
+          icon: '🧸', bg: '#eaf6f1',
+          level: 'Lv.2 초급',
+          title: '친구 초대해서 놀기',
+          desc: '같이 놀자고 제안하고 좋아하는 놀이를 골라요.',
+          situation: '방과 후 친구와 무엇을 하고 놀지 정하는 상황',
+          videoQuery: 'lets play together english conversation kids',
+          turns: [
+            {
+              en: "Hey! Do you want to play together today?",
+              ko: "안녕! 오늘 같이 놀래?",
+              choices: [
+                { en: "Yes! That sounds fun!", ko: "응! 재밌겠다!" },
+                { en: "Sure! What should we play?", ko: "좋아! 뭐 하고 놀까?" },
+              ],
+            },
+            {
+              en: "Let's draw cute animals or ride bikes!",
+              ko: "귀여운 동물 그리기나 자전거 타자!",
+              choices: [
+                { en: "Let's draw cute animals!", ko: "귀여운 동물 그리자!" },
+                { en: "I like riding bikes better.", ko: "자전거 타는 게 더 좋아." },
+              ],
+            },
+            {
+              en: "Awesome! I will bring my colored pencils.",
+              ko: "최고야! 내 색연필 가져올게.",
+              choices: [
+                { en: "Great! See you at my house!", ko: "좋아! 우리 집에서 보자!" },
+                { en: "Okay, I will wait for you!", ko: "응, 기다리고 있을게!" },
+              ],
+            },
+          ],
+          vocab: [
+            { word: 'together', pron: '[투게더]', meaning: '함께', similar: 'with me (나랑), side by side', example: 'Do you want to play together?', video: 'lets play together pronunciation kids' },
+            { word: 'awesome', pron: '[어썸]', meaning: '대박, 멋지다', similar: 'cool (쿨), amazing (어메이징)', example: 'Awesome! Let us start.', video: 'awesome meaning kids english' },
+            { word: 'bring', pron: '[브링]', meaning: '가져오다', similar: 'take (가져가다), carry (들고 가다)', example: 'I will bring my pencils.', video: 'bring vs take simple english' },
+          ],
+          feedback: '"That sounds fun!"은 친구 제안을 신나게 받아들일 때 최고로 자연스러운 표현이에요!',
+        },
+      ],
+      g5: [
+        {
+          id: 'g5_pizza',
+          icon: '🍕', bg: '#fff0e6',
+          level: 'Lv.1 초급',
+          title: '피자 주문하고 나누기',
+          desc: '원하는 토핑과 음료, 크기를 또박또박 주문해요.',
+          situation: '가족들과 저녁으로 먹을 피자를 주문하는 상황',
+          videoQuery: 'ordering pizza english conversation kids',
+          turns: [
+            {
+              en: "Hello! Welcome to Sunny Pizza. What would you like to order?",
+              ko: "안녕하세요! 써니 피자입니다. 무엇을 주문하시겠어요?",
+              choices: [
+                { en: "I would like a large cheese pizza, please.", ko: "라지 치즈 피자 하나 주세요." },
+                { en: "Can I order a pepperoni pizza?", ko: "페퍼로니 피자 주문할 수 있나요?" },
+              ],
+            },
+            {
+              en: "Great choice! Would you like any drinks or side dishes?",
+              ko: "좋은 선택이네요! 음료나 사이드 메뉴도 필요하신가요?",
+              choices: [
+                { en: "Yes, two lemonades, please.", ko: "네, 레모네이드 두 잔 주세요." },
+                { en: "No, thank you. That's all.", ko: "괜찮습니다. 그게 다예요." },
+              ],
+            },
+            {
+              en: "Is that for here or to go?",
+              ko: "드시고 가실 건가요, 포장인가요?",
+              choices: [
+                { en: "To go, please! How long will it take?", ko: "포장이요! 얼마나 걸릴까요?" },
+                { en: "For here, please. Thank you!", ko: "먹고 갈게요. 감사합니다!" },
+              ],
+            },
+          ],
+          vocab: [
+            { word: 'would like', pron: '[우드 라이크]', meaning: '~하고 싶다 / ~을 원하다 (공손)', similar: 'want (원하다), could I get', example: 'I would like a cheese pizza.', video: 'I would like ordering food english' },
+            { word: 'to go', pron: '[투 고]', meaning: '포장 (가지고 가는 것)', similar: 'takeout (테이크아웃), takeaway', example: 'To go, please!', video: 'for here or to go english' },
+            { word: 'how long', pron: '[하우 롱]', meaning: '얼마나 오래 걸리나요', similar: 'what time (몇 시에), when', example: 'How long will it take?', video: 'how long will it take english' },
+          ],
+          feedback: '"For here or to go?"는 외국 식당에서 정말 많이 나와요! 한 번 더 큰 소리로 연습해 보세요.',
+        },
+        {
+          id: 'g5_school',
+          icon: '🎒', bg: '#e9f2ff',
+          level: 'Lv.2 초급+',
+          title: '학교 동아리와 취미 얘기',
+          desc: '좋아하는 과목과 방과 후 활동을 영어로 설명해요.',
+          situation: '새로 전학 온 친구와 서로를 알아가는 상황',
+          videoQuery: 'talking about hobbies school english conversation',
+          turns: [
+            {
+              en: "Hi! What is your favorite subject at school?",
+              ko: "안녕! 학교에서 제일 좋아하는 과목이 뭐야?",
+              choices: [
+                { en: "My favorite subject is art because I love drawing.", ko: "미술이 제일 좋아요. 그리기를 좋아하거든요." },
+                { en: "I really like P.E. and science.", ko: "체육이랑 과학을 정말 좋아해요." },
+              ],
+            },
+            {
+              en: "That sounds cool! Do you join any clubs after school?",
+              ko: "멋지다! 방과 후에 하는 동아리 있어?",
+              choices: [
+                { en: "Yes, I am in the soccer club.", ko: "응, 축구 동아리에 있어." },
+                { en: "Not yet, but I want to try cooking.", ko: "아직인데, 요리 동아리 해 보고 싶어." },
+              ],
+            },
+            {
+              en: "I will cheer for you! Let's talk again tomorrow.",
+              ko: "응원할게! 내일 또 얘기하자.",
+              choices: [
+                { en: "Thanks! You are really kind.", ko: "고마워! 너 정말 친절하다." },
+                { en: "Sounds good! See you tomorrow!", ko: "좋아! 내일 봐!" },
+              ],
+            },
+          ],
+          vocab: [
+            { word: 'favorite', pron: '[페이버릿]', meaning: '가장 좋아하는', similar: 'best-loved, preferred', example: 'My favorite subject is art.', video: 'what is your favorite subject english' },
+            { word: 'because', pron: '[비코즈]', meaning: '왜냐하면 ~라서', similar: 'since (신스), as', example: 'I like it because it is fun.', video: 'using because in english speaking' },
+            { word: 'cheer for', pron: '[치어 포]', meaning: '~를 응원하다', similar: 'support (서포트), root for', example: 'I will cheer for you!', video: 'cheer for you english phrase' },
+          ],
+          feedback: '이유를 붙여서 "because ~"로 말하면 문장이 훨씬 풍성하고 5학년 수준답게 멋져요!',
+        },
+        {
+          id: 'g5_way',
+          icon: '🗺️', bg: '#eef9f4',
+          level: 'Lv.3 중급',
+          title: '길 묻고 알려 주기',
+          desc: '도서관이나 편의점 가는 길을 예의 바르게 물어봐요.',
+          situation: '처음 가 보는 동네에서 도서관을 찾는 상황',
+          videoQuery: 'asking for directions simple english conversation',
+          turns: [
+            {
+              en: "Excuse me, how can I help you?",
+              ko: "실례합니다, 무엇을 도와드릴까요?",
+              choices: [
+                { en: "Excuse me, where is the library?", ko: "실례지만 도서관이 어디에 있나요?" },
+                { en: "Could you tell me the way to the park?", ko: "공원으로 가는 길을 알려 주실래요?" },
+              ],
+            },
+            {
+              en: "Go straight for two blocks and turn left at the bakery.",
+              ko: "두 블록 직진해서 빵집에서 왼쪽으로 도세요.",
+              choices: [
+                { en: "Turn left at the bakery. Is it far?", ko: "빵집에서 왼쪽이요. 먼가요?" },
+                { en: "Got it! Is it next to the cafe?", ko: "알겠어요! 카페 옆에 있나요?" },
+              ],
+            },
+            {
+              en: "No, it takes only five minutes on foot.",
+              ko: "아니요, 걸어서 5분밖에 안 걸려요.",
+              choices: [
+                { en: "Thank you so much for your help!", ko: "도와주셔서 정말 감사합니다!" },
+                { en: "Great, I can find it easily. Thanks!", ko: "좋아요, 쉽게 찾을 수 있겠네요. 고마워요!" },
+              ],
+            },
+          ],
+          vocab: [
+            { word: 'go straight', pron: '[고 스트레이트]', meaning: '직진하다', similar: 'walk ahead, keep going', example: 'Go straight for two blocks.', video: 'go straight turn left english' },
+            { word: 'turn left', pron: '[턴 레프트]', meaning: '왼쪽으로 돌다', similar: 'take a left (테이크 어 레프트)', example: 'Turn left at the bakery.', video: 'take a left turn left english' },
+            { word: 'on foot', pron: '[온 풋]', meaning: '걸어서', similar: 'walking (도보로)', example: 'Five minutes on foot.', video: 'on foot english expression' },
+          ],
+          feedback: '"Got it!"은 알아들었다는 자연스러운 원어민 표현이에요. 발음 끝의 t를 가볍게!',
+        },
+      ],
+      adult: [
+        {
+          id: 'ad_cafe',
+          icon: '☕', bg: '#f6ede4',
+          level: 'Lv.1 기초',
+          title: '카페에서 주문하기',
+          desc: '얼음 양, 우유 옵션, 테이크아웃까지 자연스럽게 주문해요.',
+          situation: '아침에 동네 카페에서 음료를 커스터마이징해 주문하는 상황',
+          videoQuery: 'ordering coffee at a cafe natural english',
+          turns: [
+            {
+              en: "Hi there! What can I get started for you today?",
+              ko: "안녕하세요! 오늘 어떤 걸로 준비해 드릴까요?",
+              choices: [
+                { en: "Hi! Could I get an iced oat latte, please?", ko: "안녕하세요! 아이스 오트 라떼 하나 주시겠어요?" },
+                { en: "Can I have a hot americano with less ice? Oh, warm please!", ko: "따뜻한 아메리카노 한 잔 주세요." },
+              ],
+            },
+            {
+              en: "Sure! Would you like it with light ice or regular? And what size?",
+              ko: "네! 얼음은 적게 드릴까요 보통으로 드릴까요? 사이즈는요?",
+              choices: [
+                { en: "Medium with light ice, please.", ko: "미디엄 사이즈에 얼음 적게요." },
+                { en: "Large, regular ice is fine. Thanks!", ko: "라지 사이즈, 얼음 보통으로 해 주세요." },
+              ],
+            },
+            {
+              en: "Anything else for you today? Maybe a croissant?",
+              ko: "더 필요하신 거 있으신가요? 크루아상 어떠세요?",
+              choices: [
+                { en: "That's all for today, thank you!", ko: "오늘은 그게 다예요, 감사합니다!" },
+                { en: "Actually, I will take one croissant too.", ko: "그러고 보니 크루아상도 하나 추가할게요." },
+              ],
+            },
+          ],
+          vocab: [
+            { word: 'light ice', pron: '[라이트 아이스]', meaning: '얼음 적게', similar: 'less ice (레스 아이스)', example: 'Iced latte with light ice, please.', video: 'light ice less ice cafe english' },
+            { word: 'Could I get', pron: '[쿠다이 겟]', meaning: '~을 받을 수 있을까요? (가장 자연스러움)', similar: 'Can I have, I would like', example: 'Could I get an oat latte?', video: 'could I get vs I want coffee' },
+            { word: 'actually', pron: '[액추얼리]', meaning: '사실은 / 그러고 보니', similar: 'in fact, come to think of it', example: 'Actually, I will take one too.', video: 'how natives use actually english' },
+          ],
+          feedback: '"Could I get ~?"는 카페·식당에서 "I want ~"보다 훨씬 부드럽고 세련되게 들려요!',
+        },
+        {
+          id: 'ad_smalltalk',
+          icon: '🌿', bg: '#eaf6f1',
+          level: 'Lv.2 초급+',
+          title: '이웃·학부모 스몰토크',
+          desc: '아이들 이야기와 주말 계획으로 편안하게 대화를 이어 가요.',
+          situation: '학교 앞이나 놀이터에서 이웃과 가볍게 인사 나누는 상황',
+          videoQuery: 'everyday small talk english neighbors parents',
+          turns: [
+            {
+              en: "Good afternoon! It's been such a busy week, hasn't it?",
+              ko: "안녕하세요! 이번 주 정말 정신없이 바빴죠?",
+              choices: [
+                { en: "Tell me about it! I'm so ready for the weekend.", ko: "그러게 말이에요! 주말만 기다리고 있어요." },
+                { en: "It really has! How have you been?", ko: "정말 그렇네요! 그동안 어떻게 지내셨어요?" },
+              ],
+            },
+            {
+              en: "Pretty good! Are you doing anything fun with the kids this weekend?",
+              ko: "잘 지냈어요! 이번 주말에 아이들이랑 재밌는 계획 있으세요?",
+              choices: [
+                { en: "We're planning to visit a nearby park if it's sunny.", ko: "날씨 좋으면 근처 공원에 가 보려고요." },
+                { en: "Nothing special yet. Just catching up on rest!", ko: "아직 특별한 건 없어요. 푹 쉬려고요!" },
+              ],
+            },
+            {
+              en: "That sounds lovely! Have a relaxing weekend.",
+              ko: "너무 좋네요! 편안한 주말 보내세요.",
+              choices: [
+                { en: "You too! Let's catch up again soon.", ko: "그쪽도요! 조만간 또 얘기 나눠요." },
+                { en: "Thank you! Stay warm and take care!", ko: "감사해요! 따뜻하게 챙기시고 잘 지내세요!" },
+              ],
+            },
+          ],
+          vocab: [
+            { word: 'Tell me about it', pron: '[텔 미 어바웃 잇]', meaning: '내 말이 그 말이에요! (격한 공감)', similar: 'I know, right? / Totally!', example: 'Tell me about it! It was so busy.', video: 'tell me about it english meaning' },
+            { word: 'catch up', pron: '[캐치 업]', meaning: '밀린 안부를 나누다 / 따라잡다', similar: 'chat soon, talk again', example: 'Let us catch up again soon.', video: 'catch up phrasal verb english' },
+            { word: 'nothing special', pron: '[너씽 스페셜]', meaning: '특별한 건 없어요', similar: 'just taking it easy', example: 'Nothing special yet.', video: 'weekend plans small talk english' },
+          ],
+          feedback: '"Tell me about it!"은 영어로 공감을 200% 표현할 때 딱이에요. 억양을 살려 말해 보세요!',
+        },
+        {
+          id: 'ad_travel',
+          icon: '✈️', bg: '#efeaff',
+          level: 'Lv.3 중급',
+          title: '여행 호텔 체크인 & 요청',
+          desc: '체크인, 조식 시간 확인, 방 요청까지 막힘없이 말해 봐요.',
+          situation: '가족 여행 호텔 프런트에서 체크인하는 상황',
+          videoQuery: 'hotel check in english conversation travel',
+          turns: [
+            {
+              en: "Welcome! Checking in? May I have your name and passport, please?",
+              ko: "어서 오세요! 체크인하시나요? 성함과 여권 좀 부탁드립니다.",
+              choices: [
+                { en: "Yes, I have a reservation under Seulgi Lee.", ko: "네, 이슬기 이름으로 예약했어요." },
+                { en: "Hi, we booked a family room for two nights.", ko: "안녕하세요, 패밀리룸 2박 예약했습니다." },
+              ],
+            },
+            {
+              en: "Found it! Here are your room keys. Do you have any questions?",
+              ko: "확인되었습니다! 방 키 여기 있어요. 궁금한 점 있으신가요?",
+              choices: [
+                { en: "Could you tell me what time breakfast starts?", ko: "조식이 몇 시에 시작하는지 알려 주실래요?" },
+                { en: "Could we get an extra blanket for the kids?", ko: "아이들용 담요 하나 더 받을 수 있을까요?" },
+              ],
+            },
+            {
+              en: "Of course! I'll have that sent up right away. Enjoy your stay!",
+              ko: "물론이죠! 바로 올려 드릴게요. 편안한 시간 보내세요!",
+              choices: [
+                { en: "Thank you so much. We appreciate it!", ko: "정말 감사합니다. 덕분에 편하겠어요!" },
+                { en: "Thanks! You've been very helpful.", ko: "감사합니다! 정말 친절하시네요." },
+              ],
+            },
+          ],
+          vocab: [
+            { word: 'reservation under', pron: '[레저베이션 언더]', meaning: '~ 이름으로 된 예약', similar: 'booked under (북트 언더)', example: 'A reservation under Seulgi Lee.', video: 'hotel check in reservation under name' },
+            { word: 'extra blanket', pron: '[엑스트라 블랭킷]', meaning: '여분의 담요', similar: 'another blanket, spare towel', example: 'Could we get an extra blanket?', video: 'asking for extra items hotel english' },
+            { word: 'appreciate it', pron: '[어프리시에잇 잇]', meaning: '정말 감사해요 (고급 감사 표현)', similar: 'really appreciate, very grateful', example: 'We really appreciate it!', video: 'I appreciate it pronunciation natural' },
+          ],
+          feedback: '"reservation under ~" 한 마디만 기억해도 해외 호텔 체크인이 절반은 끝나요!',
+        },
+      ],
+    };
+
+    // ─────────────────────────────────────────────
+    // 3. 상태 관리
+    // ─────────────────────────────────────────────
+    const DEFAULT_STATE = {
+      profiles: {
+        g3: { id: 'g3', nickname: '초등 3학년', ageGroup: 'g3', level: 'Lv.1 입문', points: 45, streak: 1, lastStudyDate: '', totalCalls: 0, totalTurns: 0, diagDone: false },
+        g5: { id: 'g5', nickname: '초등 5학년', ageGroup: 'g5', level: 'Lv.1 초급', points: 45, streak: 1, lastStudyDate: '', totalCalls: 0, totalTurns: 0, diagDone: false },
+        adult: { id: 'adult', nickname: '엄마 (성인)', ageGroup: 'adult', level: 'Lv.1 기초', points: 45, streak: 1, lastStudyDate: '', totalCalls: 0, totalTurns: 0, diagDone: false },
+      },
+      pets: {
+        g3: null,
+        g5: null,
+        adult: null,
+      },
+      progress: {
+        g3: { doneLessons: [] },
+        g5: { doneLessons: [] },
+        adult: { doneLessons: [] },
+      },
+      vocab: {
+        g3: [],
+        g5: [],
+        adult: [],
+      },
+    };
+
+    function loadLocal(k, fallback) {
+      try {
+        const raw = localStorage.getItem(k);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    const state = {
+      profiles: loadLocal(KEYS.profiles, DEFAULT_STATE.profiles),
+      pets: loadLocal(KEYS.pets, DEFAULT_STATE.pets),
+      progress: loadLocal(KEYS.progress, DEFAULT_STATE.progress),
+      vocab: loadLocal(KEYS.vocab, DEFAULT_STATE.vocab),
+      activeUserId: localStorage.getItem('ep_active_user') || null,
+      geminiKey: localStorage.getItem('ep_gemini_key') || '',
+      tab: 'pet', // 'pet' | 'call' | 'vocab' | 'shop'
+      callSession: null,
+      listening: false,
+      speaking: false,
+      showKoHint: false,
+      showCallSub: false,
+      showCallHelp: false,
+      callSeconds: 0,
+      speechRate: 0.92,
+      petSpeech: '오늘도 영어 한 마디 해 볼까요? 💕',
+      petX: 50,
+      petDir: 'left',
+      petWalking: false,
+      petPose: 'idle',
+      petMood: '♪',
+      heartKey: 0,
+      lastFeedback: null,
+    };
+
+    function saveCloud(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      if (sb) {
+        sb.from('family_kv').upsert({ k: key, v: val, updated_at: new Date().toISOString() }).then(() => {}, () => {});
+      }
+    }
+
+    async function initCloudSync() {
+      if (!sb) return;
+      try {
+        const { data } = await sb.from('family_kv').select('k, v').like('k', 'ep_%');
+        if (data && data.length) {
+          let changed = false;
+          data.forEach(row => {
+            if (row.k === KEYS.profiles && row.v) { state.profiles = { ...DEFAULT_STATE.profiles, ...row.v }; localStorage.setItem(KEYS.profiles, JSON.stringify(state.profiles)); changed = true; }
+            if (row.k === KEYS.pets && row.v) { state.pets = { ...DEFAULT_STATE.pets, ...row.v }; localStorage.setItem(KEYS.pets, JSON.stringify(state.pets)); changed = true; }
+            if (row.k === KEYS.progress && row.v) { state.progress = { ...DEFAULT_STATE.progress, ...row.v }; localStorage.setItem(KEYS.progress, JSON.stringify(state.progress)); changed = true; }
+            if (row.k === KEYS.vocab && row.v) { state.vocab = { ...DEFAULT_STATE.vocab, ...row.v }; localStorage.setItem(KEYS.vocab, JSON.stringify(state.vocab)); changed = true; }
+          });
+          if (changed && !document.getElementById('modal-root').children.length) render();
+        }
+        sb.channel('ep-sync')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'family_kv' }, payload => {
+            const row = payload.new;
+            if (!row || !row.k || !row.k.startsWith('ep_')) return;
+            if (row.k === KEYS.profiles) state.profiles = { ...DEFAULT_STATE.profiles, ...row.v };
+            if (row.k === KEYS.pets) state.pets = { ...DEFAULT_STATE.pets, ...row.v };
+            if (row.k === KEYS.progress) state.progress = { ...DEFAULT_STATE.progress, ...row.v };
+            if (row.k === KEYS.vocab) state.vocab = { ...DEFAULT_STATE.vocab, ...row.v };
+            if (!document.getElementById('modal-root').children.length && document.activeElement?.tagName !== 'INPUT') {
+              render();
+            }
+          })
+          .subscribe();
+      } catch (e) {}
+    }
+
+    // ─────────────────────────────────────────────
+    // 4. 유틸리티 (음성 읽기/듣기, 토스트, 날짜)
+    // ─────────────────────────────────────────────
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function showToast(msg) {
+      const root = document.getElementById('toast-root');
+      root.innerHTML = `<div class="toast">${escapeHtml(msg)}</div>`;
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { root.innerHTML = ''; }, 2400);
+    }
+
+    function me() {
+      return state.activeUserId ? state.profiles[state.activeUserId] : null;
+    }
+
+    function myPet() {
+      return state.activeUserId ? state.pets[state.activeUserId] : null;
+    }
+
+    function myVocab() {
+      return state.activeUserId ? (state.vocab[state.activeUserId] || []) : [];
+    }
+
+    function petLevelInfo(love) {
+      if (love >= 150) return { lv: 4, title: '평생 베프', next: 150 };
+      if (love >= 80) return { lv: 3, title: '단짝 친구', next: 150 };
+      if (love >= 35) return { lv: 2, title: '꼬마 친구', next: 80 };
+      return { lv: 1, title: '아기 친구', next: 35 };
+    }
+
+    function speakEn(text, onEnd) {
+      if (!('speechSynthesis' in window)) {
+        if (onEnd) onEnd();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = state.speechRate || 0.92;
+        u.pitch = 1.05;
+        state.speaking = true;
+        renderCallOnly();
+        u.onend = () => { state.speaking = false; renderCallOnly(); if (onEnd) onEnd(); };
+        u.onerror = () => { state.speaking = false; renderCallOnly(); if (onEnd) onEnd(); };
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        state.speaking = false;
+        if (onEnd) onEnd();
+      }
+    }
+
+    function playRingtone() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        const notes = [523.25, 659.25, 783.99, 659.25];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + i * 0.16 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.15);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.16);
+          osc.stop(ctx.currentTime + i * 0.16 + 0.16);
+        });
+      } catch (e) {}
+    }
+
+    function fmtTimer(sec) {
+      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }
+
+    function startCallTimer() {
+      stopCallTimer();
+      state.callSeconds = 0;
+      window.__callTimer = setInterval(() => {
+        if (!state.callSession || state.callSession.phase !== 'connected') return;
+        state.callSeconds += 1;
+        const t = document.getElementById('phone-timer-el');
+        if (t) t.textContent = fmtTimer(state.callSeconds);
+      }, 1000);
+    }
+
+    function stopCallTimer() {
+      if (window.__callTimer) { clearInterval(window.__callTimer); window.__callTimer = null; }
+    }
+
+    function applyPetPose(pose, speech, mood) {
+      const pet = myPet();
+      if (!pet) return;
+      const spec = PET_CATALOG.find(x => x.id === pet.type);
+      const src = (spec?.poses && spec.poses[pose]) ? spec.poses[pose] : (spec?.img || 'pet-puppy.png');
+      state.petPose = pose;
+      if (speech) state.petSpeech = speech;
+      if (mood) state.petMood = mood;
+      const img = document.getElementById('meadow-pet-img');
+      const speechEl = document.querySelector('.meadow-speech');
+      const moodEl = document.getElementById('meadow-mood-el');
+      if (img) {
+        img.style.transition = 'opacity 0.22s ease';
+        img.style.opacity = '0.25';
+        setTimeout(() => {
+          img.src = src;
+          img.style.opacity = '1';
+          img.classList.remove('walking', 'bounce');
+          void img.offsetWidth;
+          if (pose === 'play') img.classList.add('bounce');
+        }, 140);
+      }
+      if (speechEl && speech) speechEl.textContent = speech;
+      if (moodEl && mood) moodEl.textContent = mood;
+    }
+
+    function getPetMoodReason(pet, p) {
+      if (!pet) return null;
+      if ((pet.poops || 0) >= 2) return '으앙, 응가 치워 주세요! 💩';
+      if ((pet.health ?? 90) < 45) return '콜록... 몸이 좀 아파요 💊';
+      if ((pet.hunger ?? 70) < 40) return '배고파서 힘이 없어요... 🍚';
+      if ((pet.clean ?? 85) < 40) return '몸이 꿉꿉해서 씻고 싶어요... 🫧';
+      if ((pet.happy ?? 75) < 40) return '기분이 좀 언짢아요... 😢';
+      if (p && p.lastStudyDate) {
+        const diff = Math.floor((Date.now() - new Date(p.lastStudyDate + 'T00:00:00').getTime()) / 86400000);
+        if (diff >= 2) return '요즘 영어 공부 안 해서 서운해요... 😢';
+      }
+      return null;
+    }
+
+    function applyDailyDecay() {
+      const p = me();
+      const pet = myPet();
+      if (!p || !pet) return;
+      const today = todayStr();
+      if (pet.clean === undefined) pet.clean = 85;
+      if (pet.health === undefined) pet.health = 90;
+      if (pet.poops === undefined) pet.poops = 0;
+      if (!pet.lastCareDate) {
+        pet.lastCareDate = today;
+        saveCloud(KEYS.pets, state.pets);
+        return;
+      }
+      const days = Math.floor((new Date(today + 'T00:00:00').getTime() - new Date(pet.lastCareDate + 'T00:00:00').getTime()) / 86400000);
+      if (days <= 0) return;
+      pet.hunger = Math.max(0, (pet.hunger ?? 70) - days * 15);
+      pet.happy = Math.max(0, (pet.happy ?? 75) - days * 10);
+      pet.clean = Math.max(0, (pet.clean ?? 85) - days * 12);
+      const studyDaysMissed = p.lastStudyDate
+        ? Math.floor((new Date(today + 'T00:00:00').getTime() - new Date(p.lastStudyDate + 'T00:00:00').getTime()) / 86400000)
+        : days;
+      if (studyDaysMissed >= 1) {
+        pet.love = Math.max(0, (pet.love ?? 10) - studyDaysMissed * 8);
+      }
+      pet.poops = Math.min(3, (pet.poops || 0) + Math.min(days, 2));
+      if (pet.hunger < 35 || pet.clean < 35 || pet.poops >= 2) {
+        pet.health = Math.max(10, (pet.health ?? 90) - days * 15);
+      }
+      pet.lastCareDate = today;
+      saveCloud(KEYS.pets, state.pets);
+      const reason = getPetMoodReason(pet, p);
+      if (reason) {
+        state.petPose = 'sad';
+        state.petSpeech = reason;
+        state.petMood = '💧';
+      }
+    }
+
+    function startPetWander() {
+      if (window.__petWanderTimer) return;
+      window.__petWanderTimer = setInterval(() => {
+        if (state.tab !== 'pet' || !myPet() || state.callSession) return;
+        if (document.getElementById('modal-root').children.length) return;
+        const pet = myPet();
+        const p = me();
+        const spec = PET_CATALOG.find(x => x.id === pet.type);
+        const upsetReason = getPetMoodReason(pet, p);
+        if (upsetReason && spec?.poses?.sad) {
+          applyPetPose('sad', upsetReason, '💧');
+          return;
+        }
+        if ((pet.poops || 0) < 3 && Math.random() < 0.08) {
+          pet.poops = (pet.poops || 0) + 1;
+          pet.clean = Math.max(0, (pet.clean ?? 85) - 10);
+          saveCloud(KEYS.pets, state.pets);
+          render();
+          showToast('앗! 동물이 응가했어요! 눌러서 치워 주세요 💩');
+          return;
+        }
+        const roll = Math.random();
+        if (spec?.poses && roll < 0.62) {
+          const actions = [
+            { pose: 'stretch', speech: '쭉~ 기지개 켜면 개운해요! 🌿', mood: '✨' },
+            { pose: 'yawn', speech: '하암~ 조금 졸린 걸요... 💤', mood: '💤' },
+            { pose: 'play', speech: '데굴데굴~ 공놀이 너무 재밌어요! 🧶', mood: '♥' },
+            { pose: 'eat', speech: '냠냠~ 간식 시간이 제일 좋아요! 🍓', mood: '🍽️' },
+            { pose: 'sleep', speech: '새근새근~ 잠깐 낮잠 자고 올게요 🌙', mood: '💤' },
+          ];
+          const pick = actions[Math.floor(Math.random() * actions.length)];
+          applyPetPose(pick.pose, pick.speech, pick.mood);
+          return;
+        }
+        const moods = ['♪', '♥', '✨', '🍀', '☀️'];
+        state.petMood = moods[Math.floor(Math.random() * moods.length)];
+        if (roll < 0.85) {
+          applyPetPose('idle', null, state.petMood);
+          const nextX = 24 + Math.floor(Math.random() * 52);
+          state.petDir = nextX > state.petX ? 'right' : 'left';
+          state.petX = nextX;
+          state.petWalking = true;
+          const wrap = document.getElementById('meadow-pet-wrap');
+          const flip = document.getElementById('meadow-pet-flip');
+          const img = document.getElementById('meadow-pet-img');
+          const moodEl = document.getElementById('meadow-mood-el');
+          if (wrap) wrap.style.left = `${nextX}%`;
+          if (flip) flip.classList.toggle('face-right', state.petDir === 'right');
+          if (img) img.classList.add('walking');
+          if (moodEl) moodEl.textContent = state.petMood;
+          setTimeout(() => {
+            state.petWalking = false;
+            const i2 = document.getElementById('meadow-pet-img');
+            if (i2) i2.classList.remove('walking');
+          }, 2600);
+        } else {
+          const img = document.getElementById('meadow-pet-img');
+          if (img) {
+            img.classList.remove('bounce');
+            void img.offsetWidth;
+            img.classList.add('bounce');
+          }
+        }
+      }, 3800);
+    }
+
+    function renderCallOnly() {
+      const ring = document.querySelector('.phone-avatar-ring');
+      const wave = document.querySelector('.wave-bars');
+      if (ring) ring.classList.toggle('speaking', !!state.speaking);
+      if (wave) {
+        wave.classList.toggle('active', !!state.speaking);
+        wave.classList.toggle('listen', !!state.listening);
+      }
+    }
+
+    function startMic(onText) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('이 브라우저는 마이크 인식을 지원하지 않아요. 문장을 눌러 연습해 보세요!');
+        return;
+      }
+      try {
+        const rec = new SR();
+        rec.lang = 'en-US';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        state.listening = true;
+        const btn = document.querySelector('.mic-btn');
+        if (btn) btn.classList.add('listening');
+        rec.onresult = (e) => {
+          const text = e.results?.[0]?.[0]?.transcript || '';
+          state.listening = false;
+          if (btn) btn.classList.remove('listening');
+          if (text) onText(text);
+        };
+        rec.onerror = () => {
+          state.listening = false;
+          if (btn) btn.classList.remove('listening');
+          showToast('잘 못 들었어요! 다시 말하거나 아래 문장을 눌러 주세요 😊');
+        };
+        rec.onend = () => {
+          state.listening = false;
+          const b = document.querySelector('.mic-btn');
+          if (b) b.classList.remove('listening');
+        };
+        rec.start();
+      } catch (e) {
+        state.listening = false;
+      }
+    }
+
+    function matchScore(spoken, choices) {
+      const norm = (t) => t.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim().split(/\s+/).filter(Boolean);
+      const sw = norm(spoken);
+      if (!sw.length) return 0;
+      let best = 0;
+      choices.forEach(c => {
+        const cw = norm(c.en);
+        const hits = sw.filter(w => cw.includes(w)).length;
+        const score = Math.round((hits / Math.max(cw.length, 1)) * 100);
+        if (score > best) best = score;
+      });
+      return Math.min(100, best);
+    }
+
+    function addPoints(amount, reason) {
+      const p = me();
+      if (!p) return;
+      p.points = (p.points || 0) + amount;
+      saveCloud(KEYS.profiles, state.profiles);
+      if (reason) showToast(`+${amount}P! ${reason}`);
+    }
+
+    // ─────────────────────────────────────────────
+    // 5. 모달
+    // ─────────────────────────────────────────────
+    function closeModal() {
+      document.getElementById('modal-root').innerHTML = '';
+    }
+
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `<div class="overlay" data-overlay="1"><div class="modal">${html}</div></div>`;
+      root.querySelector('.overlay').addEventListener('click', (e) => {
+        if (e.target.dataset.overlay === '1') closeModal();
+      });
+    }
+
+    function openAdoptModal(petId) {
+      const spec = PET_CATALOG.find(x => x.id === petId);
+      const p = me();
+      if (!spec || !p) return;
+      if (p.points < spec.price) {
+        showToast(`포인트가 ${spec.price - p.points}P 부족해요! 영어 전화 연습하고 모아 봐요 🌟`);
+        return;
+      }
+      openModal(`
+        <div style="text-align:center;">
+          <img src="${spec.img}" style="width:128px;height:128px;object-fit:contain;margin-bottom:6px;" />
+          <h3 style="margin:4px 0 4px;font-size:20px;">${escapeHtml(spec.name)} 입양하기</h3>
+          <p class="card-sub">사랑스러운 이름을 지어 주세요! (${spec.price}P)</p>
+          <input id="adopt-name-input" class="text-input" style="width:100%;text-align:center;font-size:16px;margin-bottom:14px;" placeholder="예: 몽이, 구름이, 코코" maxlength="12" />
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-soft" style="flex:1;" data-act="close-modal">취소</button>
+            <button type="button" class="btn btn-primary" style="flex:1.4;" data-act="confirm-adopt" data-id="${spec.id}">입양하기 💕</button>
+          </div>
+        </div>
+      `);
+    }
+
+    const RENAME_COST = 20;
+
+    function openRenamePetModal() {
+      const p = me();
+      const pet = myPet();
+      if (!pet || !p) return;
+      if (p.points < RENAME_COST) {
+        showToast(`이름 변경은 ${RENAME_COST}P가 필요해요! (${RENAME_COST - p.points}P 부족)`);
+        return;
+      }
+      openModal(`
+        <h3 style="margin:0 0 6px;">🐾 동물 이름 바꾸기 (${RENAME_COST}P)</h3>
+        <p class="card-sub" style="margin-bottom:10px;">현재 보유: <strong>⭐ ${p.points}P</strong> → 변경 후 ${p.points - RENAME_COST}P</p>
+        <input id="rename-pet-input" class="text-input" style="width:100%;margin-bottom:12px;" value="${escapeHtml(pet.name)}" maxlength="12" />
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-soft" style="flex:1;" data-act="close-modal">취소</button>
+          <button type="button" class="btn btn-primary" style="flex:1.2;" data-act="confirm-rename-pet">⭐ ${RENAME_COST}P로 변경</button>
+        </div>
+      `);
+    }
+
+    function openEditProfileModal() {
+      const p = me();
+      if (!p) return;
+      openModal(`
+        <h3 style="margin:0 0 8px;">👤 내 프로필 설정</h3>
+        <label style="font-size:12px;color:var(--ink-soft);">닉네임</label>
+        <input id="prof-nick-input" class="text-input" style="width:100%;margin:4px 0 12px;" value="${escapeHtml(p.nickname)}" maxlength="12" />
+        <label style="font-size:12px;color:var(--ink-soft);">학습 난이도</label>
+        <select id="prof-level-input" class="text-input" style="width:100%;margin:4px 0 12px;">
+          <option value="Lv.1 입문" ${p.level === 'Lv.1 입문' ? 'selected' : ''}>Lv.1 입문 (쉬운 단어·천천히)</option>
+          <option value="Lv.2 초급" ${p.level === 'Lv.2 초급' ? 'selected' : ''}>Lv.2 초급 (짧은 문장 주고받기)</option>
+          <option value="Lv.3 중급" ${p.level === 'Lv.3 중급' ? 'selected' : ''}>Lv.3 중급 (자연스러운 일상 회화)</option>
+        </select>
+        <label style="font-size:12px;color:var(--ink-soft);">선생님 말하기 속도</label>
+        <select id="prof-rate-input" class="text-input" style="width:100%;margin:4px 0 12px;">
+          <option value="0.78" ${state.speechRate <= 0.8 ? 'selected' : ''}>천천히 (초등 추천)</option>
+          <option value="0.92" ${state.speechRate > 0.8 && state.speechRate < 1 ? 'selected' : ''}>보통 (자연스럽게)</option>
+          <option value="1.05" ${state.speechRate >= 1 ? 'selected' : ''}>조금 빠르게 (원어민 속도)</option>
+        </select>
+        <label style="font-size:12px;color:var(--ink-soft);">🤖 진짜 자유 대화용 Gemini API 키 (내 기기에만 저장)</label>
+        <input id="prof-gemini-input" type="password" class="text-input" style="width:100%;margin:4px 0 4px;" placeholder="AIza... (무료 키 입력 시 자유 대화 켜짐)" value="${escapeHtml(state.geminiKey)}" />
+        <div style="font-size:11px;color:var(--ink-muted);margin-bottom:14px;">GitHub에는 올라가지 않고 이 휴대폰에만 안전하게 보관돼요.</div>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <button type="button" class="btn btn-soft" style="flex:1;" data-act="close-modal">닫기</button>
+          <button type="button" class="btn btn-primary" style="flex:1;" data-act="save-profile">저장</button>
+        </div>
+        <button type="button" class="btn btn-soft btn-block btn-sm" data-act="switch-user">다른 가족으로 전환하기</button>
+      `);
+    }
+
+    function openCallFinishModal(lesson, isRetry, turnCount) {
+      const p = me();
+      const today = todayStr();
+      let bonusText = [];
+      let earned = isRetry ? 25 : 20;
+      if (p.lastStudyDate !== today) {
+        const yest = new Date(Date.now() - 86400000);
+        const yStr = `${yest.getFullYear()}-${String(yest.getMonth() + 1).padStart(2, '0')}-${String(yest.getDate()).padStart(2, '0')}`;
+        p.streak = (p.lastStudyDate === yStr) ? (p.streak || 1) + 1 : 1;
+        p.lastStudyDate = today;
+        earned += 10;
+        bonusText.push(`오늘 첫 출석 보너스 +10P (${p.streak}일 연속!)`);
+      }
+      p.totalCalls = (p.totalCalls || 0) + 1;
+      p.totalTurns = (p.totalTurns || 0) + turnCount;
+      p.points = (p.points || 0) + earned;
+      saveCloud(KEYS.profiles, state.profiles);
+
+      // 완료 수업 저장
+      const pr = state.progress[p.id] || { doneLessons: [] };
+      if (!pr.doneLessons.includes(lesson.id)) pr.doneLessons.push(lesson.id);
+      state.progress[p.id] = pr;
+      saveCloud(KEYS.progress, state.progress);
+
+      // 복습 노트 자동 추가 (중복 방지)
+      const list = state.vocab[p.id] || [];
+      lesson.vocab.forEach(v => {
+        if (!list.some(x => x.word === v.word)) {
+          list.unshift({ ...v, lessonId: lesson.id, lessonTitle: lesson.title, savedDate: today });
+        }
+      });
+      state.vocab[p.id] = list;
+      saveCloud(KEYS.vocab, state.vocab);
+
+      // 동물 행복도 보너스
+      const pet = myPet();
+      if (pet) {
+        pet.happy = Math.min(100, (pet.happy || 60) + 10);
+        pet.love = (pet.love || 0) + 8;
+        saveCloud(KEYS.pets, state.pets);
+      }
+
+      openModal(`
+        <div style="text-align:center;">
+          <img src="tutor-owl.png" style="width:104px;height:104px;object-fit:contain;" />
+          <h3 style="margin:4px 0 6px;font-size:21px;">🎉 통화 연습 완료!</h3>
+          <p class="card-sub" style="margin-bottom:10px;">
+            <strong style="color:#b85a00;font-size:17px;">+${earned}P</strong> 적립됐어요!<br/>
+            ${bonusText.join('<br/>')}
+          </p>
+          <div style="background:#fff6ea;border:1.5px solid #f0dec8;border-radius:16px;padding:12px;text-align:left;font-size:13px;line-height:1.55;margin-bottom:14px;">
+            <strong>🦉 선생님 피드백</strong><br/>
+            ${escapeHtml(lesson.feedback)}
+            <div style="margin-top:6px;color:var(--ink-soft);">복습 노트에 오늘 배운 단어 <strong>${lesson.vocab.length}개</strong>를 쏙 넣어 뒀어요!</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button type="button" class="btn btn-mint btn-block" data-act="go-review-after">📒 방금 배운 단어 복습하기</button>
+            <button type="button" class="btn btn-primary btn-block" data-act="retry-lesson" data-id="${lesson.id}">🔁 복습 단어로 다시 전화하기 (+25P)</button>
+            <button type="button" class="btn btn-soft btn-block" data-act="go-pet-after">🐾 아기 동물 보러 가기</button>
+          </div>
+        </div>
+      `);
+    }
+
+    // ─────────────────────────────────────────────
+    // 6. 화면 렌더링
+    // ─────────────────────────────────────────────
+    function renderProfileSelect() {
+      return `
+        <div class="profile-hero">
+          <img src="tutor-owl.png" alt="선생님 부엉이" />
+          <h1 style="margin:8px 0 4px;font-size:24px;letter-spacing:-0.4px;">포근영어 펫</h1>
+          <p class="card-sub" style="margin-bottom:8px;">파스텔 그림동화 속 일상 영어 회화<br/>오늘 공부할 가족을 골라 주세요! (2026년 기준)</p>
+          <span class="badge mint">☁️ 폰 3대 실시간 연동</span>
+        </div>
+        <div class="profile-grid">
+          ${AGE_GROUPS.map(g => {
+            const p = state.profiles[g.id];
+            const pet = state.pets[g.id];
+            return `
+              <button type="button" class="profile-card" data-act="select-user" data-id="${g.id}">
+                <div class="profile-avatar" style="background:${g.bg};">${pet ? `<img src="${PET_CATALOG.find(x=>x.id===pet.type)?.img || 'pet-puppy.png'}" style="width:48px;height:48px;object-fit:contain;" />` : g.emoji}</div>
+                <div class="profile-info">
+                  <div class="profile-name">${escapeHtml(p.nickname || g.label)}</div>
+                  <div class="profile-meta">${escapeHtml(g.sub)}</div>
+                  <div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;">
+                    <span class="badge butter">⭐ ${p.points || 0}P</span>
+                    <span class="badge lavender">${escapeHtml(p.level)}</span>
+                    ${pet ? `<span class="badge peach">🐾 ${escapeHtml(pet.name)}</span>` : `<span class="badge">동물 입양 전</span>`}
+                  </div>
+                </div>
+                <span style="font-size:18px;color:var(--ink-muted);">›</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderPetTab() {
+      const p = me();
+      const pet = myPet();
+      if (!pet) {
+        return `
+          <div class="card" style="text-align:center;">
+            <div style="font-size:13px;color:var(--ink-soft);margin-bottom:4px;">반가워요, <strong>${escapeHtml(p.nickname)}</strong>님!</div>
+            <h2 class="card-title" style="justify-content:center;font-size:20px;">🐾 첫 반려동물을 입양해 볼까요?</h2>
+            <p class="card-sub">가입 축하 <strong>45P</strong>를 드렸어요!<br/>마음에 드는 동물을 고르고 이름을 지어 주세요.</p>
+          </div>
+          <div class="grid-2">
+            ${PET_CATALOG.map(spec => `
+              <div class="shop-item">
+                <img src="${spec.img}" alt="${escapeHtml(spec.name)}" />
+                <div class="shop-name">${escapeHtml(spec.name)}</div>
+                <div class="shop-desc">${escapeHtml(spec.desc)}</div>
+                <button type="button" class="btn btn-primary btn-sm btn-block" data-act="open-adopt" data-id="${spec.id}">⭐ ${spec.price}P 입양</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      const spec = PET_CATALOG.find(x => x.id === pet.type) || PET_CATALOG[0];
+      const lv = petLevelInfo(pet.love || 0);
+      const hasHouse = (pet.items || []).includes('house');
+      const cleanVal = pet.clean ?? 85;
+      const healthVal = pet.health ?? 90;
+      const hungerVal = pet.hunger ?? 70;
+      const happyVal = pet.happy ?? 75;
+      const poops = pet.poops || 0;
+      const upsetMsg = getPetMoodReason(pet, p);
+      const curPose = upsetMsg && spec.poses?.sad ? 'sad' : state.petPose;
+      const curSpeech = upsetMsg || state.petSpeech;
+      const poopPositions = [18, 76, 62];
+      return `
+        <div class="meadow-stage" data-act="pet-tap">
+          <div class="meadow-nameplate">
+            <span>${escapeHtml(pet.name)}</span>
+            <span class="badge butter" style="padding:2px 7px;">Lv.${lv.lv}</span>
+          </div>
+          <div class="meadow-speech">${escapeHtml(curSpeech)}</div>
+          ${hasHouse ? `<img class="meadow-house" src="item-house.png" alt="아기 집" />` : ''}
+          ${Array.from({ length: poops }).map((_, i) => `<div class="meadow-poop" style="left:${poopPositions[i % 3]}%;" data-act="clean-poop" title="눌러서 치우기">💩</div>`).join('')}
+          <div class="meadow-pet-wrap" id="meadow-pet-wrap" style="left:${state.petX}%;">
+            ${state.heartKey ? `<div class="heart-burst" key="${state.heartKey}">💖</div>` : ''}
+            <div class="meadow-mood-icon" id="meadow-mood-el">${upsetMsg ? '💧' : state.petMood}</div>
+            <div class="meadow-pet-flip ${state.petDir === 'right' ? 'face-right' : ''}" id="meadow-pet-flip">
+              <img class="meadow-pet ${state.petWalking ? 'walking' : ''}" id="meadow-pet-img" src="${(spec.poses && spec.poses[curPose]) ? spec.poses[curPose] : spec.img}" alt="${escapeHtml(pet.name)}" />
+            </div>
+            <div class="meadow-shadow"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div>
+              <div style="font-size:16px;font-weight:700;">${escapeHtml(pet.name)} · <span style="color:var(--peach-deep);">${lv.title}</span></div>
+              <div style="font-size:12px;color:var(--ink-soft);">${upsetMsg ? '돌봐 주거나 영어 전화를 하면 기분이 좋아져요!' : '꾸준히 영어 공부하면 친밀도가 쑥쑥 올라요!'}</div>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" data-act="open-rename-pet">이름 변경 (${RENAME_COST}P)</button>
+          </div>
+          <div class="meter-grid">
+            <div class="meter">
+              <div class="meter-label">배부름 ${hungerVal}</div>
+              <div class="meter-bar"><div class="meter-fill" style="width:${hungerVal}%;background:#ffb27d;"></div></div>
+            </div>
+            <div class="meter">
+              <div class="meter-label">행복 ${happyVal}</div>
+              <div class="meter-bar"><div class="meter-fill" style="width:${happyVal}%;background:#ff94a8;"></div></div>
+            </div>
+            <div class="meter">
+              <div class="meter-label">친밀 ${pet.love || 0}</div>
+              <div class="meter-bar"><div class="meter-fill" style="width:${Math.min(100, ((pet.love || 0) / lv.next) * 100)}%;background:#7bc4b0;"></div></div>
+            </div>
+            <div class="meter">
+              <div class="meter-label">청결 ${cleanVal}</div>
+              <div class="meter-bar"><div class="meter-fill" style="width:${cleanVal}%;background:#8fc4f0;"></div></div>
+            </div>
+            <div class="meter">
+              <div class="meter-label">건강 ${healthVal}</div>
+              <div class="meter-bar"><div class="meter-fill" style="width:${healthVal}%;background:#9ad19c;"></div></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-primary" style="flex:1.2;" data-act="go-tab" data-tab="call">📞 영어 전화하러 가기</button>
+            <button type="button" class="btn btn-mint" style="flex:1;" data-act="go-tab" data-tab="shop">🍪 간식·용품 가게</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🌟 나의 영어 발자취</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;margin-top:8px;">
+            <div style="background:#fff9ef;border-radius:14px;padding:10px;">
+              <div style="font-size:20px;font-weight:800;color:#b86200;">${p.streak || 1}일</div>
+              <div style="font-size:11px;color:var(--ink-soft);">연속 출석</div>
+            </div>
+            <div style="background:#eef8f4;border-radius:14px;padding:10px;">
+              <div style="font-size:20px;font-weight:800;color:#2b7a68;">${p.totalCalls || 0}회</div>
+              <div style="font-size:11px;color:var(--ink-soft);">통화 완료</div>
+            </div>
+            <div style="background:#f3efff;border-radius:14px;padding:10px;">
+              <div style="font-size:20px;font-weight:800;color:#5e44a3;">${myVocab().length}개</div>
+              <div style="font-size:11px;color:var(--ink-soft);">배운 단어</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCallTab() {
+      const p = me();
+      if (state.callSession) return renderActiveCall();
+      const lessons = LESSONS[p.ageGroup] || LESSONS.g3;
+      const done = (state.progress[p.id]?.doneLessons) || [];
+      return `
+        <div class="card" style="background:linear-gradient(135deg,#fff5eb,#f5f0ff);">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img src="tutor-owl.png" style="width:68px;height:68px;object-fit:contain;" />
+            <div>
+              <h2 class="card-title" style="margin:0 0 3px;">📞 부엉이 선생님과 전화영어</h2>
+              <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.45;">
+                ${state.geminiKey ? '<strong style="color:#2b7a68;">🤖 자유 대화 모드 ON!</strong> 진짜 수다 떨듯 말해 보세요.' : '주제를 눌러 바로 시작! (자유 대화는 프로필에 무료 API 키 연결)'}<br/>
+                한 마디당 <strong>+5P</strong> · 완료 <strong>+20P</strong> · 첫 출석 <strong>+10P</strong>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-mint btn-block" style="margin-top:12px;" data-act="start-free-call">✨ 아무 주제로 자유 수다 전화 걸기</button>
+        </div>
+
+        ${lessons.map(l => {
+          const isDone = done.includes(l.id);
+          return `
+            <div class="topic-card" data-act="start-call" data-id="${l.id}">
+              <div class="topic-icon" style="background:${l.bg};">${l.icon}</div>
+              <div class="topic-body">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
+                  <span class="topic-title" style="margin:0;">${escapeHtml(l.title)}</span>
+                  ${isDone ? `<span class="badge mint">완료 ✓</span>` : `<span class="badge butter">${escapeHtml(l.level)}</span>`}
+                </div>
+                <div class="topic-desc">${escapeHtml(l.desc)}</div>
+              </div>
+              <span style="font-size:20px;">📞</span>
+            </div>
+          `;
+        }).join('')}
+
+        <div class="card" style="font-size:12.5px;color:var(--ink-soft);line-height:1.55;">
+          💡 <strong>엄마 전용 팁!</strong> 실제 사람처럼 길게 자유 대화를 하고 싶으실 땐, 피클 채팅에서 블루에게 <strong>"영어 전화하자!"</strong>고 말씀해 주세요.
+        </div>
+      `;
+    }
+
+    function renderActiveCall() {
+      const s = state.callSession;
+      const lesson = s.lesson;
+      const cur = lesson.turns[s.step];
+
+      // 1) 진짜 수신 중 화면 (전화벨 + 받기/거절)
+      if (s.phase === 'ringing') {
+        return `
+          <div class="phone-screen">
+            <div class="phone-caller-top">
+              <div class="phone-status">📞 Incoming Call...</div>
+              <div class="phone-name">Owl Teacher</div>
+              <div style="font-size:13px;color:#7a635b;">${escapeHtml(lesson.title)}</div>
+            </div>
+            <div class="phone-avatar-ring ringing">
+              <img src="tutor-owl.png" alt="Owl Teacher" />
+            </div>
+            <div>
+              <div class="phone-controls" style="gap:46px;">
+                <div>
+                  <button type="button" class="call-circle-btn hangup" data-act="end-call">✕</button>
+                  <div class="call-btn-label">거절</div>
+                </div>
+                <div>
+                  <button type="button" class="call-circle-btn answer" data-act="accept-call">📞</button>
+                  <div class="call-btn-label">전화 받기</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 2) 통화 중 화면 (음성 우선! 한글·선택지 기본 숨김)
+      return `
+        <div class="phone-screen">
+          <div class="phone-caller-top">
+            <div class="phone-status">${s.isRetry ? '🔁 Retry Call' : '📞 On Call'} · ${s.step + 1}/${lesson.turns.length}</div>
+            <div class="phone-name">Owl Teacher</div>
+            <div class="phone-timer" id="phone-timer-el">${fmtTimer(state.callSeconds)}</div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;align-items:center;width:100%;">
+            <div class="phone-avatar-ring ${state.speaking ? 'speaking' : ''}">
+              <img src="tutor-owl.png" alt="Owl Teacher" />
+            </div>
+            <div class="wave-bars ${state.speaking ? 'active' : (state.listening ? 'listen' : '')}">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div style="font-size:12.5px;font-weight:700;color:#6e5951;margin:8px 0 10px;">
+              ${state.speaking ? '🔊 Listening to Owl Teacher...' : (state.listening ? '🎤 Listening to you...' : 'Tap the mic and speak naturally!')}
+            </div>
+
+            ${state.showCallSub && cur ? `
+              <div class="phone-caption-pill">
+                ${escapeHtml(cur.en)}
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="phone-controls" style="gap:20px;">
+            <div>
+              <button type="button" class="call-circle-btn sub" data-act="toggle-call-sub" title="영어 자막">CC</button>
+              <div class="call-btn-label">${state.showCallSub ? '자막 끄기' : '자막'}</div>
+            </div>
+            <div>
+              <button type="button" class="call-circle-btn sub" data-act="replay-tutor" title="다시 듣기">🔊</button>
+              <div class="call-btn-label">다시 듣기</div>
+            </div>
+            <div>
+              <button type="button" class="call-circle-btn ${state.listening ? 'answer' : ''}" style="background:${state.listening ? 'linear-gradient(135deg,#6cd1a2,#38ad78)' : 'linear-gradient(135deg,#ff9d87,#ee6c57)'};" data-act="tap-mic">🎤</button>
+              <div class="call-btn-label">${state.listening ? '듣는 중' : '말하기'}</div>
+            </div>
+            <div>
+              <button type="button" class="call-circle-btn hangup" style="width:54px;height:54px;font-size:20px;" data-act="end-call">✕</button>
+              <div class="call-btn-label">종료</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVocabTab() {
+      const p = me();
+      const list = myVocab();
+      const lessons = LESSONS[p.ageGroup] || LESSONS.g3;
+      if (!list.length) {
+        return `
+          <div class="card" style="text-align:center;padding:28px 18px;">
+            <div style="font-size:42px;margin-bottom:8px;">📒</div>
+            <h2 class="card-title" style="justify-content:center;">아직 복습 단어가 없어요</h2>
+            <p class="card-sub">전화영어 한 통만 마쳐도 모르는 단어, 유사 단어, 발음 팁, 실사용 영상이 자동으로 쌓여요!</p>
+            <button type="button" class="btn btn-primary" data-act="go-tab" data-tab="call">📞 첫 영어 전화 시작하기</button>
+          </div>
+        `;
+      }
+      return `
+        <div class="card" style="background:linear-gradient(135deg,#eefaf5,#fff8ec);">
+          <h2 class="card-title">📒 ${escapeHtml(p.nickname)}님의 복습 노트</h2>
+          <p class="card-sub" style="margin-bottom:0;">발음을 눌러 듣고, 실사용 영상으로 확인한 뒤 <strong>다시 전화하기</strong>로 내 표현으로 만들어 보세요!</p>
+        </div>
+
+        ${list.map(v => {
+          const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(v.video || v.word + ' english conversation')}`;
+          return `
+            <div class="vocab-card">
+              <div class="vocab-head">
+                <div>
+                  <div class="vocab-word">${escapeHtml(v.word)}</div>
+                  <div class="vocab-pron">${escapeHtml(v.pron)} · ${escapeHtml(v.meaning)}</div>
+                </div>
+                <button type="button" class="btn btn-soft btn-sm" data-act="speak-word" data-text="${escapeHtml(v.word)}">🔊 발음</button>
+              </div>
+              <div class="vocab-line">✨ <strong>유사 표현:</strong> ${escapeHtml(v.similar)}</div>
+              <div class="vocab-line">💬 <strong>실사용 예문:</strong> "${escapeHtml(v.example)}" <button type="button" style="border:none;background:none;color:var(--mint-deep);font-weight:700;cursor:pointer;padding:0 4px;" data-act="speak-word" data-text="${escapeHtml(v.example)}">듣기</button></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <a class="video-link" href="${ytUrl}" target="_blank" rel="noopener">▶️ 실사용 예시 영상 보기</a>
+                ${lessons.some(l => l.id === v.lessonId) ? `<button type="button" class="btn btn-soft btn-sm" style="margin-top:8px;" data-act="retry-lesson" data-id="${v.lessonId}">🔁 다시 전화</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function renderShopTab() {
+      const p = me();
+      const pet = myPet();
+      return `
+        <div class="card" style="background:linear-gradient(135deg,#fff5d6,#ffefe8);">
+          <h2 class="card-title">🛍️ 포근 간식·용품 가게</h2>
+          <p class="card-sub" style="margin-bottom:0;">
+            보유 포인트 <strong style="color:#b85a00;">⭐ ${p.points || 0}P</strong>
+            ${pet ? ` · <strong>${escapeHtml(pet.name)}</strong>에게 선물할 수 있어요!` : ' · 먼저 동물을 입양해 주세요!'}
+          </p>
+        </div>
+
+        <h3 style="font-size:15px;margin:10px 4px 8px;">🍪 사료 · 간식 · 장난감 · 집</h3>
+        <div class="grid-2" style="margin-bottom:16px;">
+          ${ITEM_CATALOG.map(item => {
+            const ownedPerm = item.permanent && pet && (pet.items || []).includes(item.id);
+            return `
+              <div class="shop-item">
+                <img src="${item.img}" alt="${escapeHtml(item.name)}" />
+                <div class="shop-name">${escapeHtml(item.name)}</div>
+                <div class="shop-desc">${escapeHtml(item.desc)}</div>
+                ${ownedPerm
+                  ? `<span class="badge mint">보유 중 ✓</span>`
+                  : `<button type="button" class="btn btn-mint btn-sm btn-block" data-act="buy-item" data-id="${item.id}">⭐ ${item.price}P 구매</button>`
+                }
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <h3 style="font-size:15px;margin:10px 4px 8px;">🐾 다른 동물 친구 구경하기</h3>
+        <div class="grid-2">
+          ${PET_CATALOG.map(spec => {
+            const isCur = pet && pet.type === spec.id;
+            return `
+              <div class="shop-item">
+                <img src="${spec.img}" alt="${escapeHtml(spec.name)}" />
+                <div class="shop-name">${escapeHtml(spec.name)}</div>
+                <div class="shop-desc">${escapeHtml(spec.desc)}</div>
+                ${isCur
+                  ? `<span class="badge peach">함께 지내는 중 💕</span>`
+                  : `<button type="button" class="btn btn-soft btn-sm btn-block" data-act="open-adopt" data-id="${spec.id}">⭐ ${spec.price}P 입양</button>`
+                }
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      if (!state.activeUserId) {
+        app.innerHTML = renderProfileSelect();
+        return;
+      }
+      const p = me();
+      let body = '';
+      if (state.tab === 'pet') body = renderPetTab();
+      else if (state.tab === 'call') body = renderCallTab();
+      else if (state.tab === 'vocab') body = renderVocabTab();
+      else if (state.tab === 'shop') body = renderShopTab();
+
+      app.innerHTML = `
+        <header class="topbar">
+          <div class="brand">
+            <div class="brand-dot">🌷</div>
+            <span>포근영어 펫</span>
+          </div>
+          <div class="pill-row">
+            <button type="button" class="stat-pill pts" data-act="go-tab" data-tab="shop">⭐ ${p.points || 0}P</button>
+            <button type="button" class="stat-pill" data-act="open-profile">${escapeHtml(p.nickname)}</button>
+          </div>
+        </header>
+        ${body}
+        <nav class="bottom-nav">
+          <button type="button" class="nav-btn ${state.tab === 'pet' ? 'active' : ''}" data-act="go-tab" data-tab="pet"><span class="ico">🐾</span>내 동물</button>
+          <button type="button" class="nav-btn ${state.tab === 'call' ? 'active' : ''}" data-act="go-tab" data-tab="call"><span class="ico">📞</span>전화영어</button>
+          <button type="button" class="nav-btn ${state.tab === 'vocab' ? 'active' : ''}" data-act="go-tab" data-tab="vocab"><span class="ico">📒</span>복습노트</button>
+          <button type="button" class="nav-btn ${state.tab === 'shop' ? 'active' : ''}" data-act="go-tab" data-tab="shop"><span class="ico">🛍️</span>가게</button>
+        </nav>
+      `;
+    }
+
+    // ─────────────────────────────────────────────
+    // 7. 이벤트 위임
+    // ─────────────────────────────────────────────
+    async function callGemini(systemPrompt, contents) {
+      if (!state.geminiKey) return null;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents,
+          generationConfig: { temperature: 0.85, maxOutputTokens: 220 },
+        }),
+      });
+      if (!res.ok) throw new Error('API ' + res.status);
+      const data = await res.json();
+      return (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+    }
+
+    function agePrompt(p) {
+      let memBlock = '';
+      if (p.lastCall && p.lastCall.words?.length) {
+        memBlock = ` Previous call context: the learner previously talked about "${p.lastCall.topic || 'daily life'}", got this tip: "${p.lastCall.feedback || ''}", and learned these words: ${p.lastCall.words.join(', ')}. Gently bring up a similar everyday situation so the learner naturally reuses those words and improves on that feedback without lecturing.`;
+      }
+      if (p.ageGroup === 'g3') return `You are Owl Teacher, a super warm, playful English friend on a phone call with a Korean 3rd-grade elementary school student (age 9 in 2026). Use very simple, short, friendly everyday English (1-2 short sentences per reply). Ask fun, easy follow-up questions about snacks, pets, school, or play. Never output Korean during the call.${memBlock}`;
+      if (p.ageGroup === 'g5') return `You are Owl Teacher, a warm, encouraging English friend on a phone call with a Korean 5th-grade elementary school student (age 11 in 2026). Use clear, natural everyday English (1-2 sentences per reply). Ask engaging follow-up questions about hobbies, friends, school, food, or trips. Never output Korean during the call.${memBlock}`;
+      return `You are Owl Teacher, a friendly native English conversation partner chatting naturally by phone with a Korean mom (adult, level: ${p.level}). Speak casually and warmly like a real friend (1-3 natural sentences per reply). React genuinely to what she says and keep the small talk flowing. Never output Korean during the call.${memBlock}`;
+    }
+
+    async function startFreeCall() {
+      const p = me();
+      if (!p) return;
+      if (!state.geminiKey) {
+        openEditProfileModal();
+        showToast('자유 대화를 켜려면 무료 Gemini API 키를 넣어 주세요! 🤖');
+        return;
+      }
+      state.lastFeedback = null;
+      state.showKoHint = false;
+      state.showCallSub = false;
+      let opener = p.ageGroup === 'g3'
+        ? "Hi there! It's Owl Teacher! How was your day today?"
+        : (p.ageGroup === 'g5'
+          ? "Hey! Good to hear your voice! What did you do today?"
+          : "Hey there! How's your day going so far? Anything fun happen today?");
+      if (p.lastCall && p.lastCall.words?.length) {
+        try {
+          const customOpener = await callGemini(agePrompt(p), [{ role: 'user', parts: [{ text: 'Start a brand new friendly phone call with 1-2 short sentences that warmly recalls our last chat and gently leads into a similar situation to practice the previous words. English only.' }] }]);
+          if (customOpener) opener = customOpener;
+        } catch (e) {}
+      }
+      state.callSession = {
+        mode: 'free',
+        lesson: { id: 'free_' + Date.now(), title: '자유 수다 통화', situation: 'Real-time AI Voice Chat', turns: [{ en: opener, ko: '' }], vocab: [], feedback: '' },
+        step: 0,
+        phase: 'ringing',
+        isRetry: false,
+        history: [{ who: 'tutor', en: opener, ko: '' }],
+        aiContents: [{ role: 'model', parts: [{ text: opener }] }],
+        curEn: opener,
+      };
+      state.tab = 'call';
+      render();
+      playRingtone();
+    }
+
+    async function finishFreeCall() {
+      const s = state.callSession;
+      const p = me();
+      stopCallTimer();
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      const userTurns = (s?.history || []).filter(h => h.who === 'me').length;
+      state.callSession = null;
+      render();
+      if (!s || userTurns === 0) return;
+
+      // 대화 내용 기반 자동 복습 단어·유사표현·피드백 추출!
+      showToast('오늘 통화 내용으로 복습 노트를 정리 중이에요... ✨');
+      try {
+        const transcript = s.history.map(h => `${h.who === 'me' ? 'Learner' : 'Tutor'}: ${h.en}`).join('\n');
+        const raw = await callGemini(
+          'You are an English tutor analyzing a phone call transcript. Respond ONLY with valid JSON (no markdown fences): {"topic":"short English topic summary","feedback":"short warm Korean feedback (1-2 sentences)","vocab":[{"word":"...","pron":"[한글발음]","meaning":"뜻","similar":"유사 표현","example":"natural sentence","video":"youtube search query"}]} with 3 useful words or phrases.',
+          [{ role: 'user', parts: [{ text: `Age group: ${p.ageGroup}\nTranscript:\n${transcript}` }] }]
+        );
+        const cleaned = (raw || '').replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(cleaned);
+        s.lesson.vocab = Array.isArray(parsed.vocab) ? parsed.vocab : [];
+        s.lesson.feedback = parsed.feedback || '자유롭게 영어로 대화를 이어 간 게 정말 멋져요!';
+        p.lastCall = {
+          date: todayStr(),
+          topic: parsed.topic || 'everyday life',
+          feedback: s.lesson.feedback,
+          words: s.lesson.vocab.map(v => v.word).filter(Boolean),
+        };
+        saveCloud(KEYS.profiles, state.profiles);
+      } catch (e) {
+        s.lesson.vocab = [];
+        s.lesson.feedback = '자유롭게 영어로 수다 떨며 연습한 시간이 정말 값져요!';
+      }
+      openCallFinishModal(s.lesson, false, userTurns);
+    }
+
+    function startLesson(lessonId, isRetry) {
+      const p = me();
+      const lessons = LESSONS[p.ageGroup] || LESSONS.g3;
+      const lesson = lessons.find(x => x.id === lessonId);
+      if (!lesson) return;
+      state.lastFeedback = null;
+      state.showKoHint = false;
+      state.showCallSub = false;
+      state.showCallHelp = false;
+      state.callSession = {
+        lesson,
+        step: 0,
+        phase: 'ringing',
+        isRetry: !!isRetry,
+        history: [{ who: 'tutor', en: lesson.turns[0].en, ko: lesson.turns[0].ko }],
+      };
+      state.tab = 'call';
+      render();
+      playRingtone();
+    }
+
+    function acceptCall() {
+      const s = state.callSession;
+      if (!s) return;
+      s.phase = 'connected';
+      startCallTimer();
+      render();
+      const firstText = s.mode === 'free' ? s.curEn : s.lesson.turns[s.step]?.en;
+      if (firstText) {
+        speakEn(firstText, () => {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (SR && state.callSession && state.callSession.phase === 'connected') {
+            startMic((spoken) => submitReply(spoken));
+          }
+        });
+      }
+    }
+
+    async function submitReply(text) {
+      const s = state.callSession;
+      if (!s) return;
+      const clean = (text || '').trim();
+      if (!clean) return;
+      if (s.mode === 'free') {
+        s.history.push({ who: 'me', en: clean, ko: '' });
+        s.aiContents.push({ role: 'user', parts: [{ text: clean }] });
+        addPoints(5, '자연스러운 한 마디!');
+        s.step += 1;
+        render();
+        try {
+          const reply = await callGemini(agePrompt(me()), s.aiContents);
+          const aiText = reply || "That sounds really nice! Tell me a little more about that.";
+          s.curEn = aiText;
+          s.lesson.turns = [{ en: aiText, ko: '' }];
+          s.history.push({ who: 'tutor', en: aiText, ko: '' });
+          s.aiContents.push({ role: 'model', parts: [{ text: aiText }] });
+          render();
+          speakEn(aiText, () => {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SR && state.callSession && state.callSession.phase === 'connected') {
+              startMic((spoken) => submitReply(spoken));
+            }
+          });
+        } catch (e) {
+          showToast('AI 연결을 확인해 주세요! (프로필의 API 키)');
+        }
+        return;
+      }
+      const cur = s.lesson.turns[s.step];
+      if (!cur) return;
+      const score = matchScore(clean, cur.choices);
+      const matched = cur.choices.find(c => c.en.toLowerCase() === clean.toLowerCase());
+      s.history.push({ who: 'me', en: clean, ko: matched ? matched.ko : '' });
+      addPoints(5, '잘 말했어요!');
+      if (score >= 70) {
+        state.lastFeedback = `🌟 발음·문장이 정말 정확해요! (+5P)`;
+      } else {
+        state.lastFeedback = `👏 좋아요! 예시처럼 "${cur.choices[0].en}"도 한 번 따라 말해 보세요. (+5P)`;
+      }
+      s.step += 1;
+      if (s.step >= s.lesson.turns.length) {
+        stopCallTimer();
+        const finishedLesson = s.lesson;
+        const wasRetry = s.isRetry;
+        const turnCount = s.lesson.turns.length;
+        state.callSession = null;
+        render();
+        openCallFinishModal(finishedLesson, wasRetry, turnCount);
+        return;
+      }
+      const nextTurn = s.lesson.turns[s.step];
+      s.history.push({ who: 'tutor', en: nextTurn.en, ko: nextTurn.ko });
+      render();
+      speakEn(nextTurn.en, () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SR && state.callSession && state.callSession.phase === 'connected') {
+          startMic((spoken) => submitReply(spoken));
+        }
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-act]');
+      if (!el) return;
+      const act = el.dataset.act;
+
+      if (act === 'close-modal') { closeModal(); return; }
+      if (act === 'select-user') {
+        state.activeUserId = el.dataset.id;
+        localStorage.setItem('ep_active_user', el.dataset.id);
+        state.callSession = null;
+        state.tab = 'pet';
+        applyDailyDecay();
+        render();
+        return;
+      }
+      if (act === 'switch-user') {
+        state.activeUserId = null;
+        state.callSession = null;
+        localStorage.removeItem('ep_active_user');
+        closeModal();
+        render();
+        return;
+      }
+      if (act === 'go-tab') {
+        state.tab = el.dataset.tab;
+        render();
+        return;
+      }
+      if (act === 'open-profile') { openEditProfileModal(); return; }
+      if (act === 'save-profile') {
+        const p = me();
+        const nick = (document.getElementById('prof-nick-input')?.value || '').trim();
+        if (nick) p.nickname = nick;
+        p.level = document.getElementById('prof-level-input')?.value || p.level;
+        state.speechRate = Number(document.getElementById('prof-rate-input')?.value || 0.92);
+        const gKey = (document.getElementById('prof-gemini-input')?.value || '').trim();
+        state.geminiKey = gKey;
+        if (gKey) localStorage.setItem('ep_gemini_key', gKey);
+        else localStorage.removeItem('ep_gemini_key');
+        saveCloud(KEYS.profiles, state.profiles);
+        closeModal();
+        showToast('프로필을 저장했어요! ✨');
+        render();
+        return;
+      }
+      if (act === 'open-adopt') { openAdoptModal(el.dataset.id); return; }
+      if (act === 'confirm-adopt') {
+        const p = me();
+        const spec = PET_CATALOG.find(x => x.id === el.dataset.id);
+        if (!spec || p.points < spec.price) { showToast('포인트가 부족해요!'); return; }
+        const name = (document.getElementById('adopt-name-input')?.value || '').trim() || spec.name;
+        p.points -= spec.price;
+        const prevItems = state.pets[p.id]?.items || [];
+        state.pets[p.id] = { type: spec.id, name, hunger: 80, happy: 90, love: 10, clean: 90, health: 95, poops: 0, lastCareDate: todayStr(), items: prevItems, adoptedAt: todayStr() };
+        saveCloud(KEYS.profiles, state.profiles);
+        saveCloud(KEYS.pets, state.pets);
+        state.petSpeech = `안녕! 내 이름은 ${name}야! 💕`;
+        closeModal();
+        state.tab = 'pet';
+        render();
+        showToast(`🎉 ${name} 가족이 된 걸 축하해요!`);
+        return;
+      }
+      if (act === 'open-rename-pet') { openRenamePetModal(); return; }
+      if (act === 'confirm-rename-pet') {
+        const p = me();
+        const pet = myPet();
+        const name = (document.getElementById('rename-pet-input')?.value || '').trim();
+        if (!p || !pet || !name) return;
+        if (p.points < RENAME_COST) { showToast(`포인트가 부족해요! (${RENAME_COST}P 필요)`); return; }
+        p.points -= RENAME_COST;
+        pet.name = name;
+        saveCloud(KEYS.profiles, state.profiles);
+        saveCloud(KEYS.pets, state.pets);
+        closeModal();
+        render();
+        showToast(`-${RENAME_COST}P · 이름이 '${name}'(으)로 바뀌었어요!`);
+        return;
+      }
+      if (act === 'clean-poop') {
+        e.stopPropagation();
+        const p = me();
+        const pet = myPet();
+        if (!pet || (pet.poops || 0) <= 0) return;
+        pet.poops = Math.max(0, (pet.poops || 0) - 1);
+        pet.clean = Math.min(100, (pet.clean ?? 85) + 15);
+        pet.happy = Math.min(100, (pet.happy ?? 75) + 6);
+        if (p) { p.points = (p.points || 0) + 2; saveCloud(KEYS.profiles, state.profiles); }
+        saveCloud(KEYS.pets, state.pets);
+        state.petSpeech = '응가 치워 줘서 고마워요! 상쾌해요 ✨';
+        state.petPose = 'idle';
+        render();
+        showToast('응가 청소 완료! 청결 +15 · +2P ✨');
+        return;
+      }
+      if (act === 'pet-pose') {
+        const pose = el.dataset.pose || 'idle';
+        const map = {
+          stretch: ['쭉~ 기지개 켜니까 시원해요! 🌿', '✨'],
+          yawn: ['하암~ 졸려요, 같이 쉬어요 💤', '💤'],
+          play: ['데굴데굴~ 공놀이 신나요! 🧶', '♥'],
+          idle: ['오늘도 영어 한 마디 해 볼까요? 💕', '♪'],
+        };
+        const [speech, mood] = map[pose] || map.idle;
+        applyPetPose(pose, speech, mood);
+        return;
+      }
+      if (act === 'pet-tap') {
+        const pet = myPet();
+        if (!pet) return;
+        pet.love = (pet.love || 0) + 1;
+        pet.happy = Math.min(100, (pet.happy || 60) + 3);
+        saveCloud(KEYS.pets, state.pets);
+        const lines = [
+          '헤헤, 쓰다듬어 줘서 좋아요! 💕',
+          'Good job! 오늘도 화이팅!',
+          'I love you! 같이 영어 연습해요!',
+          '기분이 날아갈 것 같아요! ✨',
+        ];
+        state.petSpeech = lines[Math.floor(Math.random() * lines.length)];
+        state.heartKey = Date.now();
+        render();
+        const img = document.getElementById('meadow-pet-img');
+        if (img) img.classList.add('bounce');
+        return;
+      }
+      if (act === 'buy-item') {
+        const p = me();
+        const pet = myPet();
+        if (!pet) { showToast('먼저 동물을 입양해 주세요! 🐾'); state.tab = 'pet'; render(); return; }
+        const item = ITEM_CATALOG.find(x => x.id === el.dataset.id);
+        if (!item) return;
+        if (p.points < item.price) {
+          showToast(`포인트가 ${item.price - p.points}P 부족해요! 영어 전화 연습하고 와요 🌟`);
+          return;
+        }
+        p.points -= item.price;
+        if (item.permanent) {
+          pet.items = Array.from(new Set([...(pet.items || []), item.id]));
+        }
+        pet.hunger = Math.min(100, (pet.hunger ?? 60) + (item.effect.hunger || 0));
+        pet.happy = Math.min(100, (pet.happy ?? 60) + (item.effect.happy || 0));
+        pet.clean = Math.min(100, (pet.clean ?? 85) + (item.effect.clean || 0));
+        pet.health = Math.min(100, (pet.health ?? 90) + (item.effect.health || 0));
+        pet.love = (pet.love || 0) + (item.effect.love || 0);
+        if (item.effect.clearPoops) pet.poops = 0;
+        pet.lastCareDate = todayStr();
+        saveCloud(KEYS.profiles, state.profiles);
+        saveCloud(KEYS.pets, state.pets);
+        state.petSpeech = item.effect.msg;
+        state.petPose = (item.id === 'food' || item.id === 'treat') ? 'eat' : (item.id === 'toy' ? 'play' : 'idle');
+        state.petMood = (item.id === 'food' || item.id === 'treat') ? '🍽️' : (item.id === 'toy' ? '♥' : '✨');
+        state.heartKey = Date.now();
+        state.tab = 'pet';
+        render();
+        showToast(`${item.name} 선물 완료! ${item.effect.msg}`);
+        return;
+      }
+      if (act === 'start-call') { startLesson(el.dataset.id, false); return; }
+      if (act === 'start-free-call') { startFreeCall(); return; }
+      if (act === 'accept-call') { acceptCall(); return; }
+      if (act === 'retry-lesson') { closeModal(); startLesson(el.dataset.id, true); return; }
+      if (act === 'end-call') {
+        if (state.callSession?.mode === 'free') { finishFreeCall(); return; }
+        stopCallTimer();
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        state.callSession = null;
+        state.listening = false;
+        render();
+        return;
+      }
+      if (act === 'toggle-call-sub') { state.showCallSub = !state.showCallSub; render(); return; }
+      if (act === 'toggle-call-help') { state.showCallHelp = !state.showCallHelp; render(); return; }
+      if (act === 'toggle-hint') { state.showKoHint = !state.showKoHint; render(); return; }
+      if (act === 'replay-tutor') {
+        const s = state.callSession;
+        const txt = s?.mode === 'free' ? s.curEn : s?.lesson?.turns?.[s.step]?.en;
+        if (txt) speakEn(txt);
+        return;
+      }
+      if (act === 'pick-reply') {
+        const s = state.callSession;
+        const cur = s?.lesson?.turns?.[s.step];
+        const choice = cur?.choices?.[Number(el.dataset.idx)];
+        if (choice) submitReply(choice.en);
+        return;
+      }
+      if (act === 'tap-mic') {
+        startMic((spoken) => submitReply(spoken));
+        return;
+      }
+      if (act === 'send-custom-reply') {
+        const v = document.getElementById('custom-reply-input')?.value || '';
+        submitReply(v);
+        return;
+      }
+      if (act === 'speak-word') { speakEn(el.dataset.text || ''); return; }
+      if (act === 'go-review-after') { closeModal(); state.tab = 'vocab'; render(); return; }
+      if (act === 'go-pet-after') { closeModal(); state.tab = 'pet'; render(); return; }
+    });
+
+    applyDailyDecay();
+    render();
+    initCloudSync();
+    startPetWander();
+  })();
+  </script>
+</body>
+</html>
