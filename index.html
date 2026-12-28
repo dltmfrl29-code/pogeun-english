@@ -1647,8 +1647,16 @@
       const studyDaysMissed = p.lastStudyDate
         ? Math.floor((new Date(today + 'T00:00:00').getTime() - new Date(p.lastStudyDate + 'T00:00:00').getTime()) / 86400000)
         : days;
-      if (studyDaysMissed >= 1) {
-        pet.love = Math.max(0, (pet.love ?? 10) - studyDaysMissed * 8);
+      // 출석 안 한 날도 행복도·친밀도 자동 하락!
+      const attendArr = Array.isArray(p.attendDates) ? p.attendDates : [];
+      const lastAttend = attendArr.length ? attendArr[attendArr.length - 1] : null;
+      const attendMissed = lastAttend
+        ? Math.max(0, Math.floor((new Date(today + 'T00:00:00').getTime() - new Date(lastAttend + 'T00:00:00').getTime()) / 86400000) - 1)
+        : days;
+      const penaltyDays = Math.max(studyDaysMissed, attendMissed);
+      if (penaltyDays >= 1) {
+        pet.love = Math.max(0, (pet.love ?? 10) - penaltyDays * 10);
+        pet.happy = Math.max(0, (pet.happy ?? 75) - attendMissed * 10);
       }
       pet.poops = Math.min(3, (pet.poops || 0) + Math.min(days, 2));
       if (pet.hunger < 35 || pet.clean < 35 || pet.poops >= 2) {
@@ -1979,6 +1987,7 @@
       pr.lessonCounts[lesson.id] = (pr.lessonCounts[lesson.id] || 0) + 1;
       state.progress[p.id] = pr;
       saveCloud(KEYS.progress, state.progress);
+      completeQuest('call_any');
 
       // 복습 노트 자동 추가 (중복 방지)
       const list = state.vocab[p.id] || [];
@@ -2051,6 +2060,104 @@
               </button>
             `;
           }).join('')}
+        </div>
+      `;
+    }
+
+    const QUEST_POOL = [
+      { id: 'call_any', label: '📞 전화영어 1통 하기' },
+      { id: 'vocab_listen', label: '🔊 복습 단어/문장 1번 듣기' },
+      { id: 'feedback_check', label: '💬 피드백 탭 확인하기' },
+      { id: 'free_turn', label: '✨ 자유대화 한 마디 말하기' },
+      { id: 'review_shadow', label: '🎤 복습 따라 말하기 1회' },
+      { id: 'review_create', label: '🌟 창작 문장 1개 만들기' },
+      { id: 'pet_care', label: '🐾 반려동물 돌봐주기 1회' },
+    ];
+
+    function ensureDailyQuests(p) {
+      if (!p) return [];
+      const today = todayStr();
+      if (p.dailyQuests && p.dailyQuests.date === today && Array.isArray(p.dailyQuests.items) && p.dailyQuests.items.length === 4) {
+        return p.dailyQuests.items;
+      }
+      // 1개 고정(출석하기) + 나머지 3개 랜덤 학습 퀘스트
+      const seedStr = `q-${today}-${p.id}`;
+      let h = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) { h ^= seedStr.charCodeAt(i); h = Math.imul(h, 16777619); }
+      const picked = QUEST_POOL.map((q, i) => ({ q, r: Math.abs(Math.imul(h ^ (i + 13), 2654435761)) }))
+        .sort((a, b) => a.r - b.r)
+        .slice(0, 3)
+        .map(x => ({ id: x.q.id, label: x.q.label, done: false, fixed: false }));
+      const attendedToday = (p.attendDates || []).includes(today);
+      const items = [
+        { id: 'attend', label: '📅 오늘 출석하기', done: attendedToday, fixed: true },
+        ...picked,
+      ];
+      p.dailyQuests = { date: today, items };
+      saveCloud(KEYS.profiles, state.profiles);
+      return items;
+    }
+
+    function completeQuest(questId) {
+      const p = me();
+      if (!p) return;
+      const items = ensureDailyQuests(p);
+      const q = items.find(x => x.id === questId);
+      if (!q || q.done) return;
+      q.done = true;
+      saveCloud(KEYS.profiles, state.profiles);
+      addPoints(5, `일일 퀘스트 완료: ${q.label}`);
+      showToast(`🎯 퀘스트 완료! +5P (${q.label})`, 4000);
+    }
+
+    function renderAttendanceAndQuestsCard(p) {
+      const today = todayStr();
+      const attendDates = Array.isArray(p.attendDates) ? p.attendDates : [];
+      const checkedToday = attendDates.includes(today);
+      const quests = ensureDailyQuests(p);
+      const qDone = quests.filter(x => x.done).length;
+
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const ymPrefix = `${y}-${String(m + 1).padStart(2, '0')}-`;
+      const cells = [];
+      for (let i = 0; i < firstDay; i++) cells.push('<div></div>');
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = ymPrefix + String(d).padStart(2, '0');
+        const ok = attendDates.includes(ds);
+        const isToday = ds === today;
+        cells.push(`<div style="text-align:center;padding:5px 2px;border-radius:10px;font-size:11.5px;font-weight:${isToday || ok ? '800' : '600'};background:${ok ? '#dff7eb' : (isToday ? '#fff2dc' : '#f9f5ef')};border:${isToday ? '1.5px solid #e6a962' : '1px solid transparent'};color:${ok ? '#23755f' : '#5e4b43'};">${ok ? '🐾' : d}</div>`);
+      }
+
+      return `
+        <div class="card" style="background:linear-gradient(135deg,#fffaf0,#f1faf5);border:1.5px solid #e6eedd;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div class="card-title" style="margin:0;">📅 ${y}년 ${m + 1}월 출석 달력</div>
+            <button type="button" class="btn btn-sm ${checkedToday ? 'btn-soft' : 'btn-primary'}" style="padding:6px 12px;font-size:12px;" data-act="check-in" ${checkedToday ? 'disabled' : ''}>${checkedToday ? '✅ 출석 완료' : '🐾 출석 체크! (+5P)'}</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:10.5px;color:var(--ink-muted);text-align:center;margin-bottom:4px;">
+            <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;">
+            ${cells.join('')}
+          </div>
+          <div style="font-size:11.5px;color:var(--ink-soft);margin-top:8px;">※ 매일 출석을 안 하면 펫의 <strong>행복도</strong>와 <strong>친밀도</strong>가 내려가요!</div>
+        </div>
+
+        <div class="card" style="background:linear-gradient(135deg,#f6f2ff,#fff8f0);border:1.5px solid #e6dff5;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div class="card-title" style="margin:0;">🎯 오늘의 일일 퀘스트 (${qDone}/4)</div>
+            <span class="badge ${qDone === 4 ? 'mint' : 'butter'}">개당 +5P</span>
+          </div>
+          ${quests.map(q => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:12px;background:${q.done ? '#eafaf2' : '#fff'};border:1px solid ${q.done ? '#9adbb8' : '#efe3d6'};margin-bottom:6px;">
+              <span style="font-size:13px;font-weight:${q.done ? '700' : '600'};color:${q.done ? '#23755f' : '#4a3933'};${q.done ? 'text-decoration:line-through;opacity:0.85;' : ''}">${escapeHtml(q.label)}${q.fixed ? ' <span style="font-size:10px;color:#b86200;">(고정)</span>' : ''}</span>
+              <span class="badge ${q.done ? 'mint' : 'peach'}">${q.done ? '완료 ✓' : '+5P'}</span>
+            </div>
+          `).join('')}
         </div>
       `;
     }
@@ -2161,6 +2268,7 @@
             </div>
           </div>
         </div>
+        ${renderAttendanceAndQuestsCard(p)}
       `;
     }
 
@@ -2918,6 +3026,7 @@
           if (!aiText) aiText = "No worries! Let's try again—what do you think?";
           const earned = fit ? turnReward : 0;
           if (earned > 0) {
+            completeQuest('free_turn');
             // 잘 대답하면 힌트 자동 해제! 계속 따라붙지 않도록!
             state.showKoHint = false;
             s.lastHint = '';
@@ -3031,6 +3140,29 @@
       }
       if (act === 'go-tab') {
         state.tab = el.dataset.tab;
+        if (state.tab === 'feedback') completeQuest('feedback_check');
+        render();
+        return;
+      }
+      if (act === 'check-in') {
+        const p = me();
+        if (!p) return;
+        const today = todayStr();
+        p.attendDates = Array.isArray(p.attendDates) ? p.attendDates : [];
+        if (p.attendDates.includes(today)) { showToast('오늘 출석은 이미 완료됐어요! 🐾'); return; }
+        p.attendDates.push(today);
+        p.attendDates = p.attendDates.slice(-120);
+        // 연속 출석 계산
+        const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        p.streak = p.attendDates.includes(yest) ? ((p.streak || 0) + 1) : 1;
+        const pet = myPet();
+        if (pet) {
+          pet.happy = Math.min(100, (pet.happy ?? 75) + 8);
+          pet.love = Math.min(100, (pet.love ?? 10) + 5);
+          saveCloud(KEYS.pets, state.pets);
+        }
+        saveCloud(KEYS.profiles, state.profiles);
+        completeQuest('attend');
         render();
         return;
       }
@@ -3144,6 +3276,7 @@
       if (act === 'buy-item') {
         const p = me();
         const pet = myPet();
+        setTimeout(() => completeQuest('pet_care'), 0);
         if (!pet) { showToast('먼저 동물을 입양해 주세요! 🐾'); state.tab = 'pet'; render(); return; }
         const item = ITEM_CATALOG.find(x => x.id === el.dataset.id);
         if (!item) return;
@@ -3264,6 +3397,7 @@
         const markDone = () => {
           item.done = true;
           saveCloud(KEYS.profiles, state.profiles);
+          completeQuest('review_shadow');
           checkReviewMissionComplete(p);
           render();
         };
@@ -3342,6 +3476,7 @@
             m.create.done = true;
             saveCloud(KEYS.profiles, state.profiles);
             showToast(`🌟 멋진 창작 문장! "${spoken.trim()}"`, 4000);
+            completeQuest('review_create');
             checkReviewMissionComplete(p);
             render();
           }
@@ -3357,6 +3492,7 @@
         m.create.done = true;
         saveCloud(KEYS.profiles, state.profiles);
         showToast('🌟 멋진 창작 문장 등록 완료!', 3500);
+        completeQuest('review_create');
         checkReviewMissionComplete(p);
         render();
         return;
@@ -3403,7 +3539,7 @@
         submitReply(v);
         return;
       }
-      if (act === 'speak-word') { speakEn(el.dataset.text || ''); return; }
+      if (act === 'speak-word') { speakEn(el.dataset.text || ''); completeQuest('vocab_listen'); return; }
       if (act === 'go-review-after') { closeModal(); state.tab = 'vocab'; render(); return; }
       if (act === 'go-pet-after') { closeModal(); state.tab = 'pet'; render(); return; }
     });
