@@ -1713,6 +1713,32 @@
         if (pet.health === undefined) pet.health = 90;
         if (pet.poops === undefined) pet.poops = 0;
 
+        // 꾸미기 아이템 10일 만료 체크!
+        if (pet.itemExpires && typeof pet.itemExpires === 'object') {
+          const kept = [];
+          (pet.items || []).forEach(id => {
+            const exp = pet.itemExpires[id];
+            if (!exp || exp > now) {
+              kept.push(id);
+            } else {
+              delete pet.itemExpires[id];
+              changed = true;
+            }
+          });
+          pet.items = kept;
+        }
+
+        // 희귀 랜덤 질병 체크 (하루 1번 · 약 10% 확률)
+        if (!pet.sick && pet.lastSickCheckDate !== today) {
+          pet.lastSickCheckDate = today;
+          changed = true;
+          if (Math.random() < 0.10) {
+            pet.sick = true;
+            pet.health = Math.min(pet.health, 45);
+            pet.sickMsg = '콜록콜록... 감기에 걸린 것 같아요 🤒';
+          }
+        }
+
         // 평균 수명 도달 시 무지개별로 떠나기!
         const age = getPetAgeYears(pet);
         const maxAge = PET_LIFESPAN[pet.type] || 12;
@@ -2390,7 +2416,7 @@
             <span>${escapeHtml(pet.name)}</span>
             <span class="badge butter" style="padding:2px 7px;">${getPetGrowthStage(pet).badge} · ${getPetAgeYears(pet)}살</span>
           </div>
-          <div class="meadow-speech">${escapeHtml(curSpeech)}</div>
+          <div class="meadow-speech">${escapeHtml(pet.sick ? (pet.sickMsg || '콜록콜록... 아파요 🤒') : curSpeech)}</div>
           ${hasHouse ? `<img class="meadow-house" src="item-house.png" alt="아기 집" />` : ''}
           ${(pet.items || []).includes('bed') ? `<img src="item-bed.png" alt="침대" style="position:absolute;left:8%;bottom:12px;width:72px;height:auto;pointer-events:none;z-index:2;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.12));" />` : ''}
           ${(pet.items || []).includes('ribbon') ? `<img src="item-ribbon.png" alt="리본" style="position:absolute;right:14%;top:22px;width:44px;height:auto;pointer-events:none;z-index:4;filter:drop-shadow(0 3px 5px rgba(0,0,0,0.12));" />` : ''}
@@ -2404,6 +2430,17 @@
             <div class="meadow-shadow"></div>
           </div>
         </div>
+
+        ${pet.sick ? `
+          <div class="card" style="background:#fff4f2;border:1.5px solid #f0b5ab;margin-top:8px;">
+            <div style="font-size:13.5px;font-weight:800;color:#b83b2a;margin-bottom:4px;">🤒 ${escapeHtml(pet.name)}가 아파요!</div>
+            <div style="font-size:12px;color:#6e433c;margin-bottom:8px;">병원이나 약국에 데려가면 금방 건강해져요.</div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-mint btn-sm" style="flex:1;" data-act="visit-pharmacy">💊 약국 (50P)</button>
+              <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-act="visit-hospital">🏥 병원 (150P)</button>
+            </div>
+          </div>
+        ` : ''}
 
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -2810,13 +2847,16 @@
         <div class="grid-2" style="margin-bottom:16px;">
           ${ITEM_CATALOG.map(item => {
             const ownedPerm = item.permanent && pet && (pet.items || []).includes(item.id);
+            const daysLeft = (ownedPerm && pet?.itemExpires && pet.itemExpires[item.id])
+              ? Math.max(0, Math.ceil((pet.itemExpires[item.id] - Date.now()) / 86400000))
+              : null;
             return `
               <div class="shop-item">
                 <img src="${item.img}" alt="${escapeHtml(item.name)}" />
                 <div class="shop-name">${escapeHtml(item.name)}</div>
-                <div class="shop-desc">${escapeHtml(item.desc)}</div>
+                <div class="shop-desc">${escapeHtml(item.desc)}${item.permanent ? ' · 10일' : ''}</div>
                 ${ownedPerm
-                  ? `<span class="badge mint">보유 중 ✓</span>`
+                  ? `<span class="badge mint">보유 중${daysLeft !== null ? ` (D-${daysLeft})` : ' ✓'}</span>`
                   : `<button type="button" class="btn btn-mint btn-sm btn-block" data-act="buy-item" data-id="${item.id}">⭐ ${item.price}P 구매</button>`
                 }
               </div>
@@ -3539,6 +3579,8 @@
         p.points -= item.price;
         if (item.permanent) {
           pet.items = Array.from(new Set([...(pet.items || []), item.id]));
+          pet.itemExpires = pet.itemExpires || {};
+          pet.itemExpires[item.id] = Date.now() + 10 * 86400000; // 구매 후 10일 유효!
         }
         pet.hunger = Math.min(100, (pet.hunger ?? 60) + (item.effect.hunger || 0));
         pet.happy = Math.min(100, (pet.happy ?? 60) + (item.effect.happy || 0));
@@ -3586,6 +3628,47 @@
           render();
           showToast('상점에서 펫 선물을 골라 보세요! 🛍️');
         }
+        return;
+      }
+      if (act === 'visit-pharmacy') {
+        const p = me();
+        const pet = myPet();
+        if (!p || !pet) return;
+        if (p.points < 50) { showToast('약국(50P)에 갈 포인트가 부족해요! 😅'); return; }
+        p.points -= 50;
+        pet.sick = false;
+        pet.sickMsg = '';
+        pet.health = Math.min(100, (pet.health ?? 45) + 35);
+        pet.happy = Math.min(100, (pet.happy ?? 60) + 5);
+        pet.lastSeenAt = Date.now();
+        saveCloud(KEYS.profiles, state.profiles);
+        saveCloud(KEYS.pets, state.pets);
+        state.petPose = 'stretch';
+        state.petMood = '💊';
+        state.petSpeech = '약 먹고 나았어요! 고마워요~ 💕';
+        render();
+        showToast('💊 약국 다녀왔어요! (-50P · 건강 +35)');
+        return;
+      }
+      if (act === 'visit-hospital') {
+        const p = me();
+        const pet = myPet();
+        if (!p || !pet) return;
+        if (p.points < 150) { showToast('병원(150P)에 갈 포인트가 부족해요! 😅'); return; }
+        p.points -= 150;
+        pet.sick = false;
+        pet.sickMsg = '';
+        pet.health = 100;
+        pet.happy = Math.min(100, (pet.happy ?? 60) + 20);
+        pet.love = Math.min(100, (pet.love ?? 20) + 15);
+        pet.lastSeenAt = Date.now();
+        saveCloud(KEYS.profiles, state.profiles);
+        saveCloud(KEYS.pets, state.pets);
+        state.petPose = 'play';
+        state.petMood = '💖';
+        state.petSpeech = '병원 다녀와서 완전 튼튼해졌어요! ✨';
+        render();
+        showToast('🏥 병원 완치 완료! (-150P · 건강 100!)');
         return;
       }
       if (act === 'start-call') { startLesson(el.dataset.id, false); return; }
