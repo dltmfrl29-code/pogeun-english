@@ -2391,7 +2391,7 @@
           <div class="card" style="text-align:center;padding:28px 18px;">
             <div style="font-size:42px;margin-bottom:8px;">📒</div>
             <h2 class="card-title" style="justify-content:center;">아직 복습 단어가 없어요</h2>
-            <p class="card-sub">전화영어 한 통만 마쳐도 모르는 단어, 유사 단어, 발음 팁, 실사용 영상이 자동으로 쌓여요!</p>
+            <p class="card-sub">전화영어 한 통만 마쳐도 모르는 단어, 유사 단어, 발음 팁이 자동으로 쌓여요!</p>
             <button type="button" class="btn btn-primary" data-act="go-tab" data-tab="call">📞 첫 영어 전화 시작하기</button>
           </div>
         `;
@@ -2400,11 +2400,10 @@
         ${missionHtml}
         <div class="card" style="background:linear-gradient(135deg,#eefaf5,#fff8ec);">
           <h2 class="card-title">📒 ${escapeHtml(p.nickname)}님의 복습 노트</h2>
-          <p class="card-sub" style="margin-bottom:0;">발음을 눌러 듣고, 실사용 영상으로 확인한 뒤 <strong>다시 전화하기</strong>로 내 표현으로 만들어 보세요!</p>
+          <p class="card-sub" style="margin-bottom:0;">발음과 예문을 눌러 듣고, <strong>다시 전화하기</strong>로 내 표현으로 만들어 보세요!</p>
         </div>
 
         ${list.map(v => {
-          const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(v.video || v.word + ' english conversation')}`;
           return `
             <div class="vocab-card">
               <div class="vocab-head">
@@ -2416,10 +2415,7 @@
               </div>
               <div class="vocab-line">✨ <strong>유사 표현:</strong> ${escapeHtml(v.similar)}</div>
               <div class="vocab-line">💬 <strong>실사용 예문:</strong> "${escapeHtml(v.example)}" <button type="button" style="border:none;background:none;color:var(--mint-deep);font-weight:700;cursor:pointer;padding:0 4px;" data-act="speak-word" data-text="${escapeHtml(v.example)}">듣기</button></div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <a class="video-link" href="${ytUrl}" target="_blank" rel="noopener">▶️ 실사용 예시 영상 보기</a>
-                ${lessons.some(l => l.id === v.lessonId) ? `<button type="button" class="btn btn-soft btn-sm" style="margin-top:8px;" data-act="retry-lesson" data-id="${v.lessonId}">🔁 다시 전화</button>` : ''}
-              </div>
+              ${lessons.some(l => l.id === v.lessonId) ? `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><button type="button" class="btn btn-soft btn-sm" style="margin-top:8px;" data-act="retry-lesson" data-id="${v.lessonId}">🔁 다시 전화</button></div>` : ''}
             </div>
           `;
         }).join('')}
