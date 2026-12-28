@@ -1781,7 +1781,7 @@
           if (txt) onText(txt);
         };
         render();
-        // 8초간 아무 소리 없으면 자동 해제 (안드로이드 멈춤 방지!)
+        // 12초간 아무 소리 없으면 자동 해제 (안드로이드 멈춤 방지!)
         window.__micWatchdog = setTimeout(() => {
           if (!submitted && !latestText) {
             try { rec.stop(); } catch (err) {}
@@ -1789,9 +1789,9 @@
             state.listening = false;
             state.liveTranscript = '';
             render();
-            showToast('소리가 잘 안 들렸어요. 🎤 버튼 눌러 다시 말해 보세요!');
+            showToast('소리가 잘 안 들렸어요. 🎤 버튼을 눌러 다시 말해 보세요!', 3500);
           }
-        }, 8000);
+        }, 12000);
         rec.onresult = (e) => {
           let buf = '';
           for (let i = 0; i < e.results.length; i++) {
@@ -1817,16 +1817,7 @@
           state.liveTranscript = '';
           render();
           if (latestText) { finishNow(latestText); return; }
-          if (state.callSession && state.callSession.phase === 'connected' && (ev.error === 'no-speech' || ev.error === 'nomatch')) {
-            window.__micRetries = (window.__micRetries || 0) + 1;
-            if (window.__micRetries <= 1) {
-              speakEn("Sorry, I didn't quite catch that! Could you say it one more time?", () => {
-                if (state.callSession && state.callSession.phase === 'connected') startMic(onText);
-              });
-              return;
-            }
-          }
-          showToast('잘 못 들었어요! 🎤 버튼을 다시 눌러 말해 주세요 😊');
+          showToast('잘 못 들었어요! 🎤 버튼을 다시 눌러 또박또박 말해 보세요 😊', 3500);
         };
         rec.onend = () => {
           if (submitted) return;
@@ -2264,16 +2255,12 @@
             ${state.liveTranscript ? `<div style="font-size:12px;color:#2b7a68;background:rgba(255,255,255,0.82);padding:4px 12px;border-radius:999px;margin-bottom:6px;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">“${escapeHtml(state.liveTranscript)}”</div>` : ''}
 
             ${s.lastCoachMsg ? `<div class="phone-caption-pill" style="background:#fffaf2;border-color:#f2d7b6;font-size:13.5px;margin-bottom:8px;text-align:left;max-width:92%;">${escapeHtml(s.lastCoachMsg)}</div>` : ''}
-            ${state.showCallSub && cur ? `
-              <div class="phone-caption-pill">
-                ${escapeHtml(s.mode === 'free' ? (s.curEn || cur.en) : cur.en)}
-                ${state.showKoHint ? `<div class="msg-ko" style="margin-top:6px;color:#2b7a68;font-weight:700;white-space:pre-line;text-align:left;">💡 ${escapeHtml(s.lastHint || cur.ko || '이 문장을 짧게 따라 말하거나 편하게 대답해 보세요!')}</div>` : ''}
+            ${((state.showCallSub && (s.mode === 'free' ? s.curEn : cur)) || (state.showKoHint && s.lastHint)) ? `
+              <div class="phone-caption-pill" style="max-width:92%;text-align:left;">
+                ${state.showCallSub && (s.mode === 'free' ? s.curEn : cur) ? `<div style="font-size:15px;font-weight:700;color:#4a3933;">${escapeHtml(s.mode === 'free' ? s.curEn : cur.en)}</div>` : ''}
+                ${state.showKoHint && s.lastHint ? `<div class="msg-ko" style="margin-top:${state.showCallSub ? '8px' : '0'};color:#2b7a68;font-weight:700;white-space:pre-line;line-height:1.5;">${escapeHtml(s.lastHint)}</div>` : ''}
               </div>
-            ` : (state.showKoHint ? `
-              <div class="phone-caption-pill" style="background:#f2faf6;border-color:#bfe3d6;text-align:left;">
-                <div class="msg-ko" style="color:#2b7a68;font-weight:700;white-space:pre-line;">💡 ${escapeHtml(s.lastHint || cur?.ko || '편하게 한국어로 섞어 말해도 괜찮아요!')}</div>
-              </div>
-            ` : '')}
+            ` : ''}
           </div>
 
           <div class="phone-controls" style="gap:8px;justify-content:space-between;padding:0 2px;">
@@ -3007,20 +2994,21 @@
         saveCloud(KEYS.profiles, state.profiles);
         state.showKoHint = true;
         if (s.mode === 'free' && state.geminiKey) {
-          s.lastHint = '상황 설명을 불러오는 중이에요...';
+          s.lastHint = '💡 대화 흐름을 정리하는 중이에요...';
           render();
+          const recent = (s.history || []).slice(-4).map(m => `${m.who === 'me' ? '나' : '선생님'}: ${m.en}`).join('\n');
           callGemini(
-            'You are a Korean phone-call situation helper. Given the tutor\'s last English message, DO NOT give an example English answer. Explain in 1-2 short, clear Korean sentences ONLY what situation this is and what the tutor is asking/expecting. Start with "상황: ".',
-            [{ role: 'user', parts: [{ text: s.curEn || '' }] }]
+            'You are a warm Korean conversation coach. DO NOT give the full English answer sentence! Looking at the recent conversation context, reply in EXACTLY 3 crisp Korean lines:\n📍 지금 상황: (what is happening right now)\n❓ 방금 질문: (clear Korean meaning of the tutor\'s last question)\n💭 답할 방향: (what kind of idea/detail to answer with, plus at most 1-2 short English key words if helpful, NEVER a full answer sentence)',
+            [{ role: 'user', parts: [{ text: `대화 주제: ${s.topic || '일상 영어 회화'}\n최근 대화:\n${recent || s.curEn}\n선생님의 마지막 말: ${s.curEn || ''}` }] }]
           )
             .then(h => { s.lastHint = h; render(); })
-            .catch(() => { s.lastHint = '상황: 방금 선생님이 건넨 말에 편하게 내 생각으로 대답하는 상황이에요!'; render(); });
+            .catch(() => { s.lastHint = `📍 지금 상황: ${s.topic || '일상 대화'} 중이에요!\n❓ 방금 질문: 선생님의 마지막 말에 답할 차례예요.\n💭 답할 방향: 내 생각이나 경험을 짧게 한 문장으로 말해 보세요!`; render(); });
         } else {
           const curT = s.lesson?.turns?.[s.step];
-          s.lastHint = curT ? `상황: ${curT.ko}` : '상황: 선생님의 말에 맞춰 자유롭게 대답해 보세요!';
+          s.lastHint = curT ? `📍 지금 상황: ${s.lesson.title}\n❓ 질문 뜻: ${curT.ko}\n💭 답할 방향: 상황에 맞는 짧은 영어 문장으로 답해 보세요!` : '상황: 선생님의 말에 맞춰 자유롭게 대답해 보세요!';
           render();
         }
-        showToast('-5P · 한국어 힌트를 열어 드렸어요! 💡');
+        showToast('-5P · 대화 상황 힌트를 열어 드렸어요! 💡', 4000);
         return;
       }
       if (act === 'toggle-call-sub') { state.showCallSub = !state.showCallSub; render(); return; }
@@ -3029,6 +3017,13 @@
       if (act === 'replay-tutor') {
         const s = state.callSession;
         const txt = s?.mode === 'free' ? s.curEn : s?.lesson?.turns?.[s.step]?.en;
+        // 다시 듣기 전 마이크 먼저 끄기 (내 스피커 소리를 잘못 듣거나 "못 알아들었다"고 끼어드는 현상 방지!)
+        clearTimeout(window.__micSilenceTimer);
+        clearTimeout(window.__micWatchdog);
+        if (window.__activeSR) { try { window.__activeSR.stop(); } catch (err) {} window.__activeSR = null; }
+        state.listening = false;
+        state.liveTranscript = '';
+        render();
         if (txt) speakEn(txt);
         return;
       }
