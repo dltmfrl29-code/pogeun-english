@@ -1686,6 +1686,13 @@
       return { key: 'adult', label: '성장끝', badge: '👑 성체', scale: 1.08, glow: 'filter:drop-shadow(0 0 8px rgba(255,214,120,0.65));' };
     }
 
+    function getPetStageImg(pet, spec, curPose) {
+      const st = getPetGrowthStage(pet);
+      if (st.key === 'teen' && spec.id === 'puppy') return 'pet-puppy-teen.png';
+      if (st.key === 'adult' && spec.id === 'puppy') return 'pet-puppy-adult.png';
+      return (spec.poses && spec.poses[curPose]) ? spec.poses[curPose] : spec.img;
+    }
+
     function farewellLineFor(pet) {
       return `함께 영어 공부하며 보낸 ${getPetAgeYears(pet)}살의 시간, 정말 행복했어! 무지개별에서도 너를 꼭 응원할게. 사랑해, 고마워! 🌈💕`;
     }
@@ -2392,7 +2399,7 @@
             ${state.heartKey ? `<div class="heart-burst" key="${state.heartKey}">💖</div>` : ''}
             <div class="meadow-mood-icon" id="meadow-mood-el">${upsetMsg ? '💧' : state.petMood}</div>
             <div class="meadow-pet-flip ${state.petDir === 'right' ? 'face-right' : ''}" id="meadow-pet-flip" style="transform:scale(${getPetGrowthStage(pet).scale}) ${state.petDir === 'right' ? 'scaleX(-1)' : ''};">
-              <img class="meadow-pet ${state.petWalking ? 'walking' : ''}" id="meadow-pet-img" style="${getPetGrowthStage(pet).glow}" src="${(spec.poses && spec.poses[curPose]) ? spec.poses[curPose] : spec.img}" alt="${escapeHtml(pet.name)}" />
+              <img class="meadow-pet ${state.petWalking ? 'walking' : ''}" id="meadow-pet-img" style="${getPetGrowthStage(pet).glow}" src="${getPetStageImg(pet, spec, curPose)}" alt="${escapeHtml(pet.name)}" />
             </div>
             <div class="meadow-shadow"></div>
           </div>
