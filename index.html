@@ -1837,8 +1837,11 @@
           <option value="1.05" ${state.speechRate >= 1 ? 'selected' : ''}>조금 빠르게 (원어민 속도)</option>
         </select>
         <label style="font-size:12px;color:var(--ink-soft);">🤖 가족 공용 자유 대화용 Gemini API 키 (1번만 저장)</label>
-        <input id="prof-gemini-input" type="password" class="text-input" style="width:100%;margin:4px 0 4px;" placeholder="AIza... (한 번 저장하면 폰 3대 자동 연결)" value="${escapeHtml(state.geminiKey)}" />
-        <div style="font-size:11px;color:var(--ink-muted);margin-bottom:14px;">GitHub에는 올라가지 않고, 우리 가족 폰 3대끼리 실시간 공유돼요!</div>
+        <input id="prof-gemini-input" type="password" class="text-input" style="width:100%;margin:4px 0 6px;" placeholder="AIza... (한 번 저장하면 폰 3대 자동 연결)" value="${escapeHtml(state.geminiKey)}" />
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;">
+          <div style="font-size:11px;color:var(--ink-muted);">GitHub에는 올라가지 않고 폰 3대끼리 공유돼요.</div>
+          <button type="button" class="btn btn-soft btn-sm" style="white-space:nowrap;padding:5px 10px;font-size:11.5px;" data-act="test-gemini-key">연결 테스트</button>
+        </div>
         <div style="display:flex;gap:8px;margin-bottom:8px;">
           <button type="button" class="btn btn-soft" style="flex:1;" data-act="close-modal">닫기</button>
           <button type="button" class="btn btn-primary" style="flex:1;" data-act="save-profile">저장</button>
@@ -2135,7 +2138,7 @@
       return `
         <div class="phone-screen">
           <div class="phone-caller-top">
-            <div class="phone-status">${s.isRetry ? '🔁 Retry Call' : '📞 On Call'} · ${s.step + 1}/${lesson.turns.length}</div>
+            <div class="phone-status">${s.mode === 'free' ? `📞 Free Call · Turn ${s.step + 1}` : `${s.isRetry ? '🔁 Retry Call' : '📞 On Call'} · ${s.step + 1}/${lesson.turns.length}`}</div>
             <div class="phone-name">Owl Teacher</div>
             <div class="phone-timer" id="phone-timer-el">${fmtTimer(state.callSeconds)}</div>
           </div>
@@ -2345,21 +2348,38 @@
     // ─────────────────────────────────────────────
     // 7. 이벤트 위임
     // ─────────────────────────────────────────────
-    async function callGemini(systemPrompt, contents) {
-      if (!state.geminiKey) return null;
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents,
-          generationConfig: { temperature: 0.85, maxOutputTokens: 220 },
-        }),
-      });
-      if (!res.ok) throw new Error('API ' + res.status);
-      const data = await res.json();
-      return (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+    async function callGemini(systemPrompt, contents, overrideKey) {
+      const key = (overrideKey !== undefined ? overrideKey : state.geminiKey).trim();
+      if (!key) throw new Error('키가 비어 있어요');
+      const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest', 'gemini-1.5-flash'];
+      let lastErr = '';
+      for (const m of models) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents,
+              generationConfig: { temperature: 0.85, maxOutputTokens: 220 },
+            }),
+          });
+          if (!res.ok) {
+            let detail = '';
+            try { const ej = await res.json(); detail = ej?.error?.message || ''; } catch (e) {}
+            lastErr = `${m} (${res.status}) ${detail.slice(0, 60)}`;
+            if (res.status === 404 || res.status === 400 || res.status === 429) continue;
+            throw new Error(lastErr);
+          }
+          const data = await res.json();
+          const txt = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+          if (txt) return txt;
+        } catch (e) {
+          lastErr = String(e.message || e).slice(0, 90);
+        }
+      }
+      throw new Error(lastErr || '연결 실패');
     }
 
     function agePrompt(p) {
@@ -2513,7 +2533,7 @@
             }
           });
         } catch (e) {
-          showToast('AI 연결을 확인해 주세요! (프로필의 API 키)');
+          showToast(`AI 오류: ${String(e.message || e).slice(0, 48)}`);
         }
         return;
       }
@@ -2576,6 +2596,14 @@
         return;
       }
       if (act === 'open-profile') { openEditProfileModal(); return; }
+      if (act === 'test-gemini-key') {
+        const k = (document.getElementById('prof-gemini-input')?.value || state.geminiKey || '').trim();
+        showToast('연결 확인 중...');
+        callGemini('Reply with just the single word OK.', [{ role: 'user', parts: [{ text: 'Hi' }] }], k)
+          .then(() => showToast('✅ 연결 성공! 자유 대화 바로 쓸 수 있어요!'))
+          .catch(err => showToast(`❌ 실패: ${String(err.message || err).slice(0, 56)}`));
+        return;
+      }
       if (act === 'save-profile') {
         const p = me();
         const nick = (document.getElementById('prof-nick-input')?.value || '').trim();
