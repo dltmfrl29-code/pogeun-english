@@ -782,12 +782,16 @@
     ];
 
     const ITEM_CATALOG = [
-      { id: 'food', name: '별 사료', desc: '배부름 +35 · 친밀도 +10', price: 10, img: 'item-food.png', effect: { hunger: 35, love: 10, msg: '냠냠! 정말 맛있어요!' } },
-      { id: 'treat', name: '딸기 컵케이크', desc: '행복도 +30 · 친밀도 +15', price: 15, img: 'item-treat.png', effect: { happy: 30, love: 15, msg: '우와! 달콤해서 행복해요!' } },
-      { id: 'toy', name: '털실 공 장난감', desc: '행복도 +35 · 친밀도 +20', price: 20, img: 'item-toy.png', effect: { happy: 35, love: 20, msg: '데굴데굴~ 너무 재밌어요!' } },
-      { id: 'bath', name: '거품 목욕 세트', desc: '청결도 +45 · 응가 싹 청소!', price: 15, img: 'item-bath.png', effect: { clean: 45, happy: 15, clearPoops: true, msg: '보글보글~ 개운하고 향기로워요!' } },
-      { id: 'med', name: '비타민 약', desc: '건강도 +45 · 기운 번쩍!', price: 20, img: 'item-med.png', effect: { health: 45, happy: 10, msg: '으쌰으쌰! 이제 안 아파요!' } },
-      { id: 'house', name: '핑크 코티지 집', desc: '정원에 아기 집 배치 · 영구', price: 60, img: 'item-house.png', permanent: true, effect: { happy: 25, love: 30, msg: '나만의 예쁜 집이 생겼어요!' } },
+      { id: 'food', name: '별 사료', desc: '배부름 +35 · 친밀도 +10', price: 20, img: 'item-food.png', pose: 'eat', mood: '🍽️', effect: { hunger: 35, love: 10, msg: '냠냠! 별 사료 정말 맛있어요! 🌟' } },
+      { id: 'treat', name: '딸기 컵케이크', desc: '행복도 +30 · 친밀도 +15', price: 30, img: 'item-treat.png', pose: 'eat', mood: '🍓', effect: { happy: 30, love: 15, msg: '우와! 달콤해서 행복해요! 🧁' } },
+      { id: 'toy', name: '털실 공 장난감', desc: '행복도 +35 · 친밀도 +20', price: 40, img: 'item-toy.png', pose: 'play', mood: '♥', effect: { happy: 35, love: 20, msg: '데굴데굴~ 너무 재밌어요! 🧶' } },
+      { id: 'bath', name: '거품 목욕 세트', desc: '청결도 +45 · 응가 싹 청소!', price: 30, img: 'item-bath.png', pose: 'stretch', mood: '🫧', effect: { clean: 45, happy: 15, clearPoops: true, msg: '보글보글~ 개운하고 향기로워요! ✨' } },
+      { id: 'med', name: '비타민 약', desc: '건강도 +45 · 기운 번쩍!', price: 40, img: 'item-med.png', pose: 'stretch', mood: '💪', effect: { health: 45, happy: 10, msg: '으쌰으쌰! 이제 안 아파요! 💊' } },
+      { id: 'brush', name: '부드러운 빗', desc: '청결도 +30 · 친밀도 +20', price: 24, img: 'item-brush.png', pose: 'stretch', mood: '✨', effect: { clean: 30, happy: 15, love: 20, msg: '사각사각~ 털이 반짝반짝해졌어요! 🪮' } },
+      { id: 'ball', name: '방울 공', desc: '행복도 +40 · 건강도 +15', price: 36, img: 'item-ball.png', pose: 'play', mood: '🎵', effect: { happy: 40, health: 15, love: 15, msg: '딸랑딸랑! 같이 던지고 놀아요! 🎾' } },
+      { id: 'ribbon', name: '분홍 리본 목걸이', desc: '정원에 리본 장식 · 영구', price: 80, img: 'item-ribbon.png', permanent: true, pose: 'stretch', mood: '🎀', effect: { happy: 30, love: 35, msg: '예쁜 리본 선물 고마워요! 🎀' } },
+      { id: 'bed', name: '포근 방석 침대', desc: '정원에 침대 배치 · 영구', price: 90, img: 'item-bed.png', permanent: true, pose: 'sleep', mood: '💤', effect: { happy: 30, health: 25, love: 30, msg: '폭신폭신~ 꿀잠 잘 수 있어요! 🛏️' } },
+      { id: 'house', name: '핑크 코티지 집', desc: '정원에 아기 집 배치 · 영구', price: 120, img: 'item-house.png', permanent: true, pose: 'stretch', mood: '🏡', effect: { happy: 35, love: 40, msg: '나만의 예쁜 집이 생겼어요! 💕' } },
     ];
 
     const AGE_GROUPS = [
@@ -1631,37 +1635,37 @@
       const pet = myPet();
       if (!p || !pet) return;
       const today = todayStr();
+      const now = Date.now();
       if (pet.clean === undefined) pet.clean = 85;
       if (pet.health === undefined) pet.health = 90;
       if (pet.poops === undefined) pet.poops = 0;
-      if (!pet.lastCareDate) {
+      if (!pet.lastSeenAt) {
+        pet.lastSeenAt = now;
         pet.lastCareDate = today;
         saveCloud(KEYS.pets, state.pets);
         return;
       }
-      const days = Math.floor((new Date(today + 'T00:00:00').getTime() - new Date(pet.lastCareDate + 'T00:00:00').getTime()) / 86400000);
-      if (days <= 0) return;
-      pet.hunger = Math.max(0, (pet.hunger ?? 70) - days * 15);
-      pet.happy = Math.max(0, (pet.happy ?? 75) - days * 10);
-      pet.clean = Math.max(0, (pet.clean ?? 85) - days * 12);
-      const studyDaysMissed = p.lastStudyDate
-        ? Math.floor((new Date(today + 'T00:00:00').getTime() - new Date(p.lastStudyDate + 'T00:00:00').getTime()) / 86400000)
-        : days;
-      // 출석 안 한 날도 행복도·친밀도 자동 하락!
-      const attendArr = Array.isArray(p.attendDates) ? p.attendDates : [];
-      const lastAttend = attendArr.length ? attendArr[attendArr.length - 1] : null;
-      const attendMissed = lastAttend
-        ? Math.max(0, Math.floor((new Date(today + 'T00:00:00').getTime() - new Date(lastAttend + 'T00:00:00').getTime()) / 86400000) - 1)
-        : days;
-      const penaltyDays = Math.max(studyDaysMissed, attendMissed);
-      if (penaltyDays >= 1) {
-        pet.love = Math.max(0, (pet.love ?? 10) - penaltyDays * 10);
-        pet.happy = Math.max(0, (pet.happy ?? 75) - attendMissed * 10);
+      const elapsedHrs = Math.max(0, (now - pet.lastSeenAt) / 3600000);
+      if (elapsedHrs < 0.25) return; // 15분 미만이면 유지
+
+      // 3일(72시간) 미접속 시 모든 수치 0! 그 사이엔 시간 비례로 조금씩 하락!
+      if (elapsedHrs >= 72) {
+        pet.hunger = 0;
+        pet.happy = 0;
+        pet.love = 0;
+        pet.clean = 0;
+        pet.health = 0;
+        pet.poops = 3;
+      } else {
+        const dropRate = (100 / 72) * elapsedHrs; // 시간당 약 1.39 하락 (밥 안 주면 배부름도 하락!)
+        pet.hunger = Math.max(0, Math.round((pet.hunger ?? 70) - dropRate * 1.1));
+        pet.happy = Math.max(0, Math.round((pet.happy ?? 75) - dropRate));
+        pet.love = Math.max(0, Math.round((pet.love ?? 50) - dropRate));
+        pet.clean = Math.max(0, Math.round((pet.clean ?? 85) - dropRate * 0.95));
+        pet.health = Math.max(0, Math.round((pet.health ?? 90) - dropRate * 0.85));
+        if (elapsedHrs >= 24) pet.poops = Math.min(3, (pet.poops || 0) + Math.floor(elapsedHrs / 24));
       }
-      pet.poops = Math.min(3, (pet.poops || 0) + Math.min(days, 2));
-      if (pet.hunger < 35 || pet.clean < 35 || pet.poops >= 2) {
-        pet.health = Math.max(10, (pet.health ?? 90) - days * 15);
-      }
+      pet.lastSeenAt = now;
       pet.lastCareDate = today;
       saveCloud(KEYS.pets, state.pets);
       const reason = getPetMoodReason(pet, p);
@@ -2153,9 +2157,9 @@
             <span class="badge ${qDone === 4 ? 'mint' : 'butter'}">개당 +5P</span>
           </div>
           ${quests.map(q => `
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:12px;background:${q.done ? '#eafaf2' : '#fff'};border:1px solid ${q.done ? '#9adbb8' : '#efe3d6'};margin-bottom:6px;">
+            <div data-act="tap-quest" data-qid="${escapeHtml(q.id)}" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border-radius:12px;background:${q.done ? '#eafaf2' : '#fff'};border:1px solid ${q.done ? '#9adbb8' : '#efe3d6'};margin-bottom:6px;">
               <span style="font-size:13px;font-weight:${q.done ? '700' : '600'};color:${q.done ? '#23755f' : '#4a3933'};${q.done ? 'text-decoration:line-through;opacity:0.85;' : ''}">${escapeHtml(q.label)}${q.fixed ? ' <span style="font-size:10px;color:#b86200;">(고정)</span>' : ''}</span>
-              <span class="badge ${q.done ? 'mint' : 'peach'}">${q.done ? '완료 ✓' : '+5P'}</span>
+              <span class="badge ${q.done ? 'mint' : 'peach'}">${q.done ? '완료 ✓' : '이동 → +5P'}</span>
             </div>
           `).join('')}
         </div>
@@ -2204,6 +2208,8 @@
           </div>
           <div class="meadow-speech">${escapeHtml(curSpeech)}</div>
           ${hasHouse ? `<img class="meadow-house" src="item-house.png" alt="아기 집" />` : ''}
+          ${(pet.items || []).includes('bed') ? `<img src="item-bed.png" alt="침대" style="position:absolute;left:8%;bottom:12px;width:72px;height:auto;pointer-events:none;z-index:2;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.12));" />` : ''}
+          ${(pet.items || []).includes('ribbon') ? `<img src="item-ribbon.png" alt="리본" style="position:absolute;right:14%;top:22px;width:44px;height:auto;pointer-events:none;z-index:4;filter:drop-shadow(0 3px 5px rgba(0,0,0,0.12));" />` : ''}
           ${Array.from({ length: poops }).map((_, i) => `<div class="meadow-poop" style="left:${poopPositions[i % 3]}%;" data-act="clean-poop" title="눌러서 치우기">💩</div>`).join('')}
           <div class="meadow-pet-wrap" id="meadow-pet-wrap" style="left:${state.petX}%;">
             ${state.heartKey ? `<div class="heart-burst" key="${state.heartKey}">💖</div>` : ''}
@@ -3294,16 +3300,46 @@
         pet.health = Math.min(100, (pet.health ?? 90) + (item.effect.health || 0));
         pet.love = (pet.love || 0) + (item.effect.love || 0);
         if (item.effect.clearPoops) pet.poops = 0;
+        pet.lastSeenAt = Date.now();
         pet.lastCareDate = todayStr();
         saveCloud(KEYS.profiles, state.profiles);
         saveCloud(KEYS.pets, state.pets);
         state.petSpeech = item.effect.msg;
-        state.petPose = (item.id === 'food' || item.id === 'treat') ? 'eat' : (item.id === 'toy' ? 'play' : 'idle');
-        state.petMood = (item.id === 'food' || item.id === 'treat') ? '🍽️' : (item.id === 'toy' ? '♥' : '✨');
+        state.petPose = item.pose || ((item.id === 'food' || item.id === 'treat') ? 'eat' : ((item.id === 'toy' || item.id === 'ball') ? 'play' : 'stretch'));
+        state.petMood = item.mood || ((item.id === 'food' || item.id === 'treat') ? '🍽️' : ((item.id === 'toy' || item.id === 'ball') ? '♥' : '✨'));
         state.heartKey = Date.now();
         state.tab = 'pet';
         render();
-        showToast(`${item.name} 선물 완료! ${item.effect.msg}`);
+        setTimeout(() => {
+          const img = document.getElementById('meadow-pet-img');
+          if (img) { img.classList.add('bounce'); setTimeout(() => img.classList.remove('bounce'), 650); }
+        }, 60);
+        showToast(`${item.name} 선물 완료! ${item.effect.msg}`, 3500);
+        return;
+      }
+      if (act === 'tap-quest') {
+        const qid = el.dataset.qid;
+        if (qid === 'attend') {
+          const btn = document.querySelector('[data-act="check-in"]');
+          if (btn && !btn.disabled) btn.click();
+          else showToast('오늘 출석은 이미 완료됐어요! 🐾');
+        } else if (qid === 'call_any' || qid === 'free_turn') {
+          state.tab = 'call';
+          render();
+          showToast('전화영어로 이동했어요! 📞');
+        } else if (qid === 'vocab_listen' || qid === 'review_shadow' || qid === 'review_create') {
+          state.tab = 'vocab';
+          render();
+          showToast('복습 탭으로 이동했어요! 📒');
+        } else if (qid === 'feedback_check') {
+          state.tab = 'feedback';
+          completeQuest('feedback_check');
+          render();
+        } else if (qid === 'pet_care') {
+          state.tab = 'shop';
+          render();
+          showToast('상점에서 펫 선물을 골라 보세요! 🛍️');
+        }
         return;
       }
       if (act === 'start-call') { startLesson(el.dataset.id, false); return; }
