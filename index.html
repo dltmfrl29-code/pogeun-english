@@ -2705,7 +2705,7 @@
         state.aiThinking = true;
         render();
         try {
-          const judgePrompt = `${agePrompt(me())}\nIMPORTANT: Respond ONLY in valid JSON (no markdown fences) with these exact keys: {"reply":"your natural spoken response to keep the call going","fit":true or false,"tier":"short Korean badge","better":"optional natural English phrasing","tip":"short Korean tip"}.\nSTRICT rule for "fit":\n- false if off-topic, just filler ("hmm"/"um"), random noise, or pure Korean saying "I don't know" without trying.\n- true if the learner's reply fits the conversation situation (even simple English!).\nIf the learner says in Korean that they don't know or asks what to say, respond warmly in Korean + easy English inside "reply" so the conversation NEVER gets stuck.`;
+          const judgePrompt = `${agePrompt(me())}\nIMPORTANT: Respond ONLY in valid JSON (no markdown fences) with these exact keys: {"reply":"your natural spoken response to keep the call going","fit":true or false,"tier":"short Korean badge","better":"a short natural English phrase that fits THIS moment","tip":"1 short warm Korean coaching sentence explaining what to say instead in this situation"}.\nSTRICT rule for "fit":\n- false if off-topic, just filler ("hmm"/"um"), random noise, or pure Korean saying "I don't know" without trying.\n- true if the learner's reply fits the conversation situation (even simple English!).\nWhen "fit" is false, NEVER scold or just say wrong: inside "reply" warmly acknowledge what they said and gently model "이때는 이렇게 말해 볼까요?" with the short natural English phrase in "better", then keep the conversation going.`;
           const raw = await callGemini(judgePrompt, s.aiContents);
           state.aiThinking = false;
           let aiText = '';
@@ -2728,8 +2728,10 @@
           const earned = fit ? turnReward : 0;
           if (earned > 0) {
             addPoints(earned, `${tier} (${turnNum}턴째)`);
+          } else if (better) {
+            showToast(`💡 이때는 "${better}"처럼 말해 보세요! (0P)`);
           } else {
-            showToast(`${tier} · 상황에 맞는 대답일 때만 포인트가 올라요! (0P)`);
+            showToast(`💡 ${tip || '한 마디만 더 상황에 맞게 말해 볼까요?'} (0P)`);
           }
           recordFeedback(lastPrompt, clean, better, tip, {
             tier,
@@ -2774,7 +2776,7 @@
       if (evalInfo.total > 0) {
         addPoints(evalInfo.total, evalInfo.bonus ? `${evalInfo.tier} 보너스 +${evalInfo.bonus}P` : evalInfo.tier);
       } else {
-        showToast('😅 상황에 맞는 표현일 때만 포인트가 올라요! (0P)');
+        showToast(`💡 이때는 "${cur.choices[0].en}"처럼 말해 보세요! (0P)`);
       }
       recordFeedback(cur.en, clean, cur.choices[0].en, evalInfo.total === 0 ? '위 추천 문장처럼 상황에 맞게 다시 말해 보세요!' : (evalInfo.bonus >= 10 ? '완벽한 표현이에요!' : '위 추천 문장으로 한 번 더 따라 말해 보면 훨씬 자연스러워요!'), evalInfo);
       state.lastFeedback = `${evalInfo.tier} (+${evalInfo.total}P)`;
