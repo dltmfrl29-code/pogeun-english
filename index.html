@@ -1361,6 +1361,9 @@
       showKoHint: false,
       showCallSub: false,
       showCallHelp: false,
+      reviewFilterMode: 'all',
+      reviewFilterDate: '',
+      reviewFilterMonth: '',
       callSeconds: 0,
       speechRate: 0.92,
       petSpeech: '오늘도 영어 한 마디 해 볼까요? 💕',
@@ -1969,9 +1972,11 @@
       p.points = (p.points || 0) + earned;
       saveCloud(KEYS.profiles, state.profiles);
 
-      // 완료 수업 저장
-      const pr = state.progress[p.id] || { doneLessons: [] };
+      // 완료 수업 저장 + 반복 횟수 누적 (다시 나오면 난이도 상승!)
+      const pr = state.progress[p.id] || { doneLessons: [], lessonCounts: {} };
+      pr.lessonCounts = pr.lessonCounts || {};
       if (!pr.doneLessons.includes(lesson.id)) pr.doneLessons.push(lesson.id);
+      pr.lessonCounts[lesson.id] = (pr.lessonCounts[lesson.id] || 0) + 1;
       state.progress[p.id] = pr;
       saveCloud(KEYS.progress, state.progress);
 
@@ -2159,11 +2164,27 @@
       `;
     }
 
+    function getDailyLessons(p) {
+      const base = LESSONS[p.ageGroup] || LESSONS.g3;
+      const seedStr = `${todayStr()}-${p.id}-${p.dailyShuffle || 0}`;
+      let h = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) { h ^= seedStr.charCodeAt(i); h = Math.imul(h, 16777619); }
+      const scored = base.map((l, idx) => {
+        const x = Math.abs(Math.imul(h ^ (idx + 7), 2654435761));
+        return { l, r: x };
+      });
+      scored.sort((a, b) => a.r - b.r);
+      return scored.map(x => x.l);
+    }
+
     function renderCallTab() {
       const p = me();
       if (state.callSession) return renderActiveCall();
-      const lessons = LESSONS[p.ageGroup] || LESSONS.g3;
-      const done = (state.progress[p.id]?.doneLessons) || [];
+      const lessons = getDailyLessons(p);
+      const prog = state.progress[p.id] || {};
+      const done = prog.doneLessons || [];
+      const counts = prog.lessonCounts || {};
+      const freeDiff = p.freeDiff || (p.ageGroup === 'g3' ? 'elem' : 'mid');
       return `
         <div class="card" style="background:linear-gradient(135deg,#fff5eb,#f5f0ff);">
           <div style="display:flex;align-items:center;gap:12px;">
@@ -2172,24 +2193,40 @@
               <h2 class="card-title" style="margin:0 0 3px;">📞 부엉이 선생님과 전화영어</h2>
               <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.45;">
                 ${state.geminiKey ? '<strong style="color:#2b7a68;">🤖 자유 대화 모드 ON!</strong> 진짜 수다 떨듯 말해 보세요.' : '주제를 눌러 바로 시작! (자유 대화는 프로필에 무료 API 키 연결)'}<br/>
-                한 마디당 <strong>+5P</strong> · 완료 <strong>+20P</strong> · 첫 출석 <strong>+10P</strong>
+                1~10턴 <strong>+1P</strong> · 11턴+ <strong>+3P</strong> · 복습 미션 <strong>+10P</strong>
               </div>
             </div>
           </div>
-          <button type="button" class="btn btn-mint btn-block" style="margin-top:12px;" data-act="start-free-call">✨ 아무 주제로 자유 수다 전화 걸기</button>
+          <div style="margin-top:10px;">
+            <div style="font-size:11.5px;font-weight:700;color:var(--ink-soft);margin-bottom:5px;">자유대화 소통 난이도</div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm ${freeDiff === 'starter' ? 'btn-primary' : 'btn-soft'}" style="flex:1;padding:7px 4px;font-size:11.5px;" data-act="set-free-diff" data-diff="starter">기초<br/><span style="font-size:10px;opacity:0.85;">유치원</span></button>
+              <button type="button" class="btn btn-sm ${freeDiff === 'elem' ? 'btn-primary' : 'btn-soft'}" style="flex:1;padding:7px 4px;font-size:11.5px;" data-act="set-free-diff" data-diff="elem">초급<br/><span style="font-size:10px;opacity:0.85;">초등</span></button>
+              <button type="button" class="btn btn-sm ${freeDiff === 'mid' ? 'btn-primary' : 'btn-soft'}" style="flex:1;padding:7px 4px;font-size:11.5px;" data-act="set-free-diff" data-diff="mid">중급<br/><span style="font-size:10px;opacity:0.85;">중·고등</span></button>
+            </div>
+          </div>
+          <button type="button" class="btn btn-mint btn-block" style="margin-top:10px;" data-act="start-free-call">✨ 아무 주제로 자유 수다 전화 걸기</button>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 4px 6px;">
+          <div style="font-size:12.5px;font-weight:800;color:#4a3933;">🎲 오늘의 추천 상황 (매일 랜덤)</div>
+          <button type="button" class="btn btn-soft btn-sm" style="padding:4px 10px;font-size:11.5px;" data-act="shuffle-daily-lessons">🔄 다시 섞기</button>
         </div>
 
         ${lessons.map(l => {
           const isDone = done.includes(l.id);
+          const cnt = counts[l.id] || (isDone ? 1 : 0);
+          const badgeText = cnt >= 2 ? `Lv.${cnt + 1} 마스터` : (cnt === 1 ? 'Lv. 상승! ↑' : l.level);
+          const badgeCls = cnt >= 1 ? 'mint' : 'butter';
           return `
             <div class="topic-card" data-act="start-call" data-id="${l.id}">
               <div class="topic-icon" style="background:${l.bg};">${l.icon}</div>
               <div class="topic-body">
-                <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;flex-wrap:wrap;">
                   <span class="topic-title" style="margin:0;">${escapeHtml(l.title)}</span>
-                  ${isDone ? `<span class="badge mint">완료 ✓</span>` : `<span class="badge butter">${escapeHtml(l.level)}</span>`}
+                  <span class="badge ${badgeCls}">${escapeHtml(badgeText)}</span>
                 </div>
-                <div class="topic-desc">${escapeHtml(l.desc)}</div>
+                <div class="topic-desc">${escapeHtml(l.desc)}${cnt >= 1 ? ' · 다시 하면 난이도가 올라가요!' : ''}</div>
               </div>
               <span style="font-size:20px;">📞</span>
             </div>
@@ -2383,25 +2420,61 @@
 
     function renderVocabTab() {
       const p = me();
-      const list = myVocab();
+      const allList = myVocab();
       const lessons = LESSONS[p.ageGroup] || LESSONS.g3;
-      const missionHtml = renderReviewMissionCard(p);
-      if (!list.length && !missionHtml) {
+      const mode = state.reviewFilterMode || 'all';
+      const selDate = state.reviewFilterDate || todayStr();
+      const selMonth = state.reviewFilterMonth || todayStr().slice(0, 7);
+      const matchDate = (d) => {
+        if (!d) return mode === 'all';
+        if (mode === 'day') return d === selDate;
+        if (mode === 'month') return String(d).slice(0, 7) === selMonth;
+        return true;
+      };
+      const list = allList.filter(v => matchDate(v.savedDate || v.date || todayStr()));
+      const hist = (p.reviewHistory || []).filter(m => matchDate(m.date));
+      const missionHtml = (p.reviewMission && matchDate(p.reviewMission.date)) ? renderReviewMissionCard(p) : '';
+      const filterBar = `
+        <div class="card" style="padding:10px 12px;margin-bottom:10px;">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm ${mode === 'all' ? 'btn-primary' : 'btn-soft'}" style="padding:5px 10px;font-size:12px;" data-act="rv-mode" data-mode="all">전체</button>
+            <button type="button" class="btn btn-sm ${mode === 'day' ? 'btn-primary' : 'btn-soft'}" style="padding:5px 10px;font-size:12px;" data-act="rv-mode" data-mode="day">📅 일별</button>
+            <button type="button" class="btn btn-sm ${mode === 'month' ? 'btn-primary' : 'btn-soft'}" style="padding:5px 10px;font-size:12px;" data-act="rv-mode" data-mode="month">🗓️ 월별</button>
+            ${mode === 'day' ? `<input id="rv-date-picker" type="date" value="${escapeHtml(selDate)}" style="margin-left:auto;padding:5px 8px;border-radius:10px;border:1px solid #e6d5c9;font-size:12px;" />` : ''}
+            ${mode === 'month' ? `<input id="rv-month-picker" type="month" value="${escapeHtml(selMonth)}" style="margin-left:auto;padding:5px 8px;border-radius:10px;border:1px solid #e6d5c9;font-size:12px;" />` : ''}
+          </div>
+        </div>
+      `;
+      const pastMissionsHtml = hist
+        .filter(h => !p.reviewMission || h.date !== p.reviewMission.date || h.topic !== p.reviewMission.topic)
+        .map(h => `
+          <div class="card" style="background:#fbf8f3;border:1px solid #efe3d6;padding:12px 14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <strong style="font-size:13px;color:#4a3933;">📌 ${escapeHtml(h.topic || '복습 미션')}</strong>
+              <span class="badge ${h.claimed ? 'mint' : 'butter'}">${escapeHtml(h.date)} ${h.claimed ? '· 완료 ✓' : ''}</span>
+            </div>
+            <div style="font-size:12px;color:var(--ink-soft);">핵심: ${(h.shadowItems || []).map(x => escapeHtml(x.en)).join(' / ')}</div>
+          </div>
+        `).join('');
+      if (!list.length && !missionHtml && !pastMissionsHtml) {
         return `
+          ${filterBar}
           <div class="card" style="text-align:center;padding:28px 18px;">
             <div style="font-size:42px;margin-bottom:8px;">📒</div>
-            <h2 class="card-title" style="justify-content:center;">아직 복습 단어가 없어요</h2>
-            <p class="card-sub">전화영어 한 통만 마쳐도 모르는 단어, 유사 단어, 발음 팁이 자동으로 쌓여요!</p>
-            <button type="button" class="btn btn-primary" data-act="go-tab" data-tab="call">📞 첫 영어 전화 시작하기</button>
+            <h2 class="card-title" style="justify-content:center;">${mode === 'all' ? '아직 복습 단어가 없어요' : '선택한 날짜에 복습 기록이 없어요'}</h2>
+            <p class="card-sub">전화영어 한 통만 마쳐도 모르는 단어, 유사 단어, 발음 팁이 날짜별로 쌓여요!</p>
+            <button type="button" class="btn btn-primary" data-act="go-tab" data-tab="call">📞 영어 전화 시작하기</button>
           </div>
         `;
       }
       return `
+        ${filterBar}
         ${missionHtml}
-        <div class="card" style="background:linear-gradient(135deg,#eefaf5,#fff8ec);">
-          <h2 class="card-title">📒 ${escapeHtml(p.nickname)}님의 복습 노트</h2>
+        ${pastMissionsHtml}
+        ${list.length ? `<div class="card" style="background:linear-gradient(135deg,#eefaf5,#fff8ec);">
+          <h2 class="card-title">📒 ${escapeHtml(p.nickname)}님의 복습 노트 (${list.length}개)</h2>
           <p class="card-sub" style="margin-bottom:0;">발음과 예문을 눌러 듣고, <strong>다시 전화하기</strong>로 내 표현으로 만들어 보세요!</p>
-        </div>
+        </div>` : ''}
 
         ${list.map(v => {
           return `
@@ -2620,9 +2693,14 @@
         memBlock = ` Previous call context: the learner previously talked about "${p.lastCall.topic || 'daily life'}", got this tip: "${p.lastCall.feedback || ''}", and learned these words: ${p.lastCall.words.join(', ')}. Gently bring up a similar everyday situation so the learner naturally reuses those words and improves on that feedback without lecturing.`;
       }
       const coachRule = ` LENGTH RULE: Keep EVERY reply VERY SHORT (1 short reaction + 1 short question, max ~18 words total) so the learner speaks much more than you! COACHING RULE: ONLY when the learner is stuck right NOW (asks in Korean, says "I don't know", or gives an off-topic reply), give 1 short Korean sentence explaining the situation + how to START ("이건 ~하는 상황이라 'I want...'로 시작해 보세요!"), NEVER the full answer sentence. Once the learner gives a fitting English reply, IMMEDIATELY STOP giving hints and return to normal short English chatting!`;
-      if (p.ageGroup === 'g3') return `You are Owl Teacher, a super warm, playful English friend on a phone call with a Korean 3rd-grade elementary school student (age 9 in 2026). Use very simple, short, friendly everyday English (1-2 short sentences per reply). Ask fun, easy follow-up questions about snacks, pets, school, or play.${coachRule}${memBlock}`;
-      if (p.ageGroup === 'g5') return `You are Owl Teacher, a warm, encouraging English friend on a phone call with a Korean 5th-grade elementary school student (age 11 in 2026). Use clear, natural everyday English (1-2 sentences per reply). Ask engaging follow-up questions about hobbies, friends, school, food, or trips.${coachRule}${memBlock}`;
-      return `You are Owl Teacher, a friendly native English conversation partner chatting naturally by phone with a Korean mom (adult, level: ${p.level}). Speak casually and warmly like a real friend (1-3 natural sentences per reply). React genuinely to what she says and keep the small talk flowing.${coachRule}${memBlock}`;
+      const diff = p.freeDiff || (p.ageGroup === 'g3' ? 'elem' : 'mid');
+      if (diff === 'starter') {
+        return `You are Owl Teacher chatting with a TOTAL BEGINNER (kindergarten level). Use ONLY tiny, ultra-easy 3-5 word sentences and basic words (colors, numbers, food, yes/no, "A or B?"). Speak slowly and joyfully!${coachRule}${memBlock}`;
+      }
+      if (diff === 'elem') {
+        return `You are Owl Teacher chatting warmly with an ELEMENTARY-level learner (초등 수준). Use simple, clear everyday words and short 1-sentence questions about daily life, food, school, pets, or hobbies.${coachRule}${memBlock}`;
+      }
+      return `You are Owl Teacher, a friendly native English conversation partner chatting naturally by phone (중급·중고등 수준, level: ${p.level}). Speak casually and warmly like a real friend (1-2 short natural sentences per reply).${coachRule}${memBlock}`;
     }
 
     const FREE_TOPICS = {
@@ -2739,6 +2817,9 @@
             done: false,
           },
         };
+        p.reviewHistory = p.reviewHistory || [];
+        p.reviewHistory.unshift(JSON.parse(JSON.stringify(p.reviewMission)));
+        if (p.reviewHistory.length > 60) p.reviewHistory = p.reviewHistory.slice(0, 60);
         saveCloud(KEYS.profiles, state.profiles);
       } catch (e) {
         s.lesson.vocab = [];
@@ -2914,6 +2995,16 @@
         }
       });
     }
+
+    document.addEventListener('change', (e) => {
+      if (e.target.id === 'rv-date-picker') {
+        state.reviewFilterDate = e.target.value || todayStr();
+        render();
+      } else if (e.target.id === 'rv-month-picker') {
+        state.reviewFilterMonth = e.target.value || todayStr().slice(0, 7);
+        render();
+      }
+    });
 
     document.addEventListener('click', (e) => {
       const el = e.target.closest('[data-act]');
@@ -3124,6 +3215,32 @@
         return;
       }
       if (act === 'toggle-call-sub') { state.showCallSub = !state.showCallSub; render(); return; }
+      if (act === 'set-free-diff') {
+        const p = me();
+        if (!p) return;
+        p.freeDiff = el.dataset.diff || 'elem';
+        saveCloud(KEYS.profiles, state.profiles);
+        render();
+        const label = p.freeDiff === 'starter' ? '기초 (유치원 수준)' : (p.freeDiff === 'elem' ? '초급 (초등 수준)' : '중급 (중·고등 수준)');
+        showToast(`자유대화 난이도: ${label}로 바꿨어요! ✨`, 2800);
+        return;
+      }
+      if (act === 'shuffle-daily-lessons') {
+        const p = me();
+        if (!p) return;
+        p.dailyShuffle = (p.dailyShuffle || 0) + 1;
+        saveCloud(KEYS.profiles, state.profiles);
+        render();
+        showToast('🎲 오늘의 추천 상황을 새로 섞었어요!', 2500);
+        return;
+      }
+      if (act === 'rv-mode') {
+        state.reviewFilterMode = el.dataset.mode || 'all';
+        if (state.reviewFilterMode === 'day' && !state.reviewFilterDate) state.reviewFilterDate = todayStr();
+        if (state.reviewFilterMode === 'month' && !state.reviewFilterMonth) state.reviewFilterMonth = todayStr().slice(0, 7);
+        render();
+        return;
+      }
       if (act === 'toggle-call-help') { state.showCallHelp = !state.showCallHelp; render(); return; }
       if (act === 'toggle-hint') { state.showKoHint = !state.showKoHint; render(); return; }
       if (act === 'replay-tutor') {
