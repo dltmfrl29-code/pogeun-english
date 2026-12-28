@@ -1688,8 +1688,8 @@
 
     function getPetStageImg(pet, spec, curPose) {
       const st = getPetGrowthStage(pet);
-      if (st.key === 'teen' && spec.id === 'puppy') return 'pet-puppy-teen.png';
-      if (st.key === 'adult' && spec.id === 'puppy') return 'pet-puppy-adult.png';
+      if (st.key === 'teen') return `pet-${spec.id}-teen.png`;
+      if (st.key === 'adult') return `pet-${spec.id}-adult.png`;
       return (spec.poses && spec.poses[curPose]) ? spec.poses[curPose] : spec.img;
     }
 
