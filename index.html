@@ -1492,15 +1492,35 @@
       }
       try {
         window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'en-US';
-        u.rate = state.speechRate || 0.92;
-        u.pitch = 1.05;
+        // 한국어와 영어가 섞여 있으면 문장 조각별로 ko-KR / en-US 목소리로 나눠 자연스럽게 읽기!
+        const chunks = [];
+        const parts = String(text || '').split(/(?<=[.!?])\s+/);
+        for (const pt of parts) {
+          const t = pt.trim();
+          if (!t) continue;
+          chunks.push({ text: t, lang: /[가-힣]/.test(t) ? 'ko-KR' : 'en-US' });
+        }
+        if (!chunks.length) { if (onEnd) onEnd(); return; }
         state.speaking = true;
         renderCallOnly();
-        u.onend = () => { state.speaking = false; renderCallOnly(); if (onEnd) onEnd(); };
-        u.onerror = () => { state.speaking = false; renderCallOnly(); if (onEnd) onEnd(); };
-        window.speechSynthesis.speak(u);
+        let idx = 0;
+        const speakNext = () => {
+          if (idx >= chunks.length) {
+            state.speaking = false;
+            renderCallOnly();
+            if (onEnd) onEnd();
+            return;
+          }
+          const c = chunks[idx++];
+          const u = new SpeechSynthesisUtterance(c.text);
+          u.lang = c.lang;
+          u.rate = c.lang === 'ko-KR' ? 1.0 : (state.speechRate || 0.92);
+          u.pitch = 1.04;
+          u.onend = speakNext;
+          u.onerror = speakNext;
+          window.speechSynthesis.speak(u);
+        };
+        speakNext();
       } catch (e) {
         state.speaking = false;
         if (onEnd) onEnd();
@@ -2172,11 +2192,11 @@
             ${state.showCallSub && cur ? `
               <div class="phone-caption-pill">
                 ${escapeHtml(s.mode === 'free' ? (s.curEn || cur.en) : cur.en)}
-                ${state.showKoHint ? `<div class="msg-ko" style="margin-top:6px;color:#2b7a68;font-weight:700;">💡 ${escapeHtml(s.lastHint || cur.ko || '이 문장을 짧게 따라 말하거나 편하게 대답해 보세요!')}</div>` : ''}
+                ${state.showKoHint ? `<div class="msg-ko" style="margin-top:6px;color:#2b7a68;font-weight:700;white-space:pre-line;text-align:left;">💡 ${escapeHtml(s.lastHint || cur.ko || '이 문장을 짧게 따라 말하거나 편하게 대답해 보세요!')}</div>` : ''}
               </div>
             ` : (state.showKoHint ? `
-              <div class="phone-caption-pill" style="background:#f2faf6;border-color:#bfe3d6;">
-                <div class="msg-ko" style="color:#2b7a68;font-weight:700;">💡 ${escapeHtml(s.lastHint || cur?.ko || '편하게 한국어로 섞어 말해도 괜찮아요!')}</div>
+              <div class="phone-caption-pill" style="background:#f2faf6;border-color:#bfe3d6;text-align:left;">
+                <div class="msg-ko" style="color:#2b7a68;font-weight:700;white-space:pre-line;">💡 ${escapeHtml(s.lastHint || cur?.ko || '편하게 한국어로 섞어 말해도 괜찮아요!')}</div>
               </div>
             ` : '')}
           </div>
@@ -2195,8 +2215,8 @@
               <div class="call-btn-label">다시 듣기</div>
             </div>
             <div>
-              <button type="button" class="call-circle-btn ${state.listening ? 'answer' : ''}" style="background:${state.listening ? 'linear-gradient(135deg,#6cd1a2,#38ad78)' : 'linear-gradient(135deg,#ff9d87,#ee6c57)'};" data-act="tap-mic">🎤</button>
-              <div class="call-btn-label">${state.listening ? 'ON · 끄기' : 'OFF · 켜기'}</div>
+              <button type="button" class="call-circle-btn" style="background:${state.listening ? 'linear-gradient(135deg,#ff6b6b,#e03e36)' : '#d6d2ce'};color:${state.listening ? '#fff' : '#6e6864'};box-shadow:${state.listening ? '0 0 0 8px rgba(224,62,54,0.22)' : '0 4px 10px rgba(0,0,0,0.08)'};" data-act="tap-mic">${state.listening ? '🎤' : '🔇'}</button>
+              <div class="call-btn-label" style="color:${state.listening ? '#d13a32' : '#7b7470'};">${state.listening ? '마이크 ON' : '마이크 OFF'}</div>
             </div>
             <div>
               <button type="button" class="call-circle-btn hangup" style="width:54px;height:54px;font-size:20px;" data-act="end-call">✕</button>
@@ -2820,13 +2840,18 @@
         saveCloud(KEYS.profiles, state.profiles);
         state.showKoHint = true;
         if (s.mode === 'free' && state.geminiKey) {
-          s.lastHint = '간단한 힌트 불러오는 중...';
+          s.lastHint = '맞춤 힌트를 준비 중이에요...';
           render();
-          callGemini('Give a very short Korean hint (1 sentence max) explaining what the English tutor just asked and 1 short example English reply.', [{ role: 'user', parts: [{ text: s.curEn || '' }] }])
+          callGemini(
+            'You are a Korean-English phone call helper. Given the tutor\'s last English message, respond ONLY in these exact 3 short Korean/English lines:\n질문 뜻: (짧은 한국어 해석)\n추천 답: "(natural easy English reply)"\n뜻: (추천 답의 짧은 한국어 뜻)',
+            [{ role: 'user', parts: [{ text: s.curEn || '' }] }]
+          )
             .then(h => { s.lastHint = h; render(); })
-            .catch(() => { s.lastHint = '짧게 떠오르는 단어부터 편하게 말해 보세요!'; render(); });
+            .catch(() => { s.lastHint = '질문 뜻: 편하게 대답해 보세요!\n추천 답: "It was really fun!"\n뜻: 정말 재미있었어요!'; render(); });
         } else {
-          s.lastHint = s.lesson?.turns?.[s.step]?.ko || '떠오르는 단어부터 편하게 말해 보세요!';
+          const curT = s.lesson?.turns?.[s.step];
+          const ex = curT?.choices?.[0];
+          s.lastHint = curT ? `질문 뜻: ${curT.ko}\n추천 답: "${ex?.en || ''}"\n뜻: ${ex?.ko || ''}` : '떠오르는 단어부터 편하게 말해 보세요!';
           render();
         }
         showToast('-5P · 한국어 힌트를 열어 드렸어요! 💡');
