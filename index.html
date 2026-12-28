@@ -630,8 +630,8 @@
       background: rgba(255, 252, 247, 0.96);
       border-top: 1.5px solid var(--line);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
       z-index: 40;
       backdrop-filter: blur(10px);
     }
@@ -768,6 +768,7 @@
       progress: 'ep_progress',
       pets: 'ep_pets',
       vocab: 'ep_vocab',
+      feedback: 'ep_feedback',
     };
 
     const PET_CATALOG = [
@@ -832,6 +833,14 @@
                 { en: "Yummy! Thanks a lot!", ko: "맛있겠다! 정말 고마워요!" },
               ],
             },
+            {
+              en: "How does it taste? Is it sweet?",
+              ko: "맛이 어때? 달콤해?",
+              choices: [
+                { en: "Yes, it is really sweet and fresh!", ko: "네, 정말 달고 신선해요!" },
+                { en: "It is so delicious! I love it.", ko: "너무 맛있어요! 좋아요." },
+              ],
+            },
           ],
           vocab: [
             { word: 'hungry', pron: '[헝그리]', meaning: '배고픈', similar: 'starving (무지 배고픈), have an appetite', example: 'I am hungry after school.', video: 'how to say I am hungry english kids' },
@@ -873,6 +882,14 @@
                 { en: "You too! Bye-bye!", ko: "선생님도요! 안녕히 계세요!" },
               ],
             },
+            {
+              en: "Oh, don't forget your water bottle and backpack!",
+              ko: "아, 물병이랑 가방 잊지 마!",
+              choices: [
+                { en: "I have them right here. Thank you!", ko: "여기 잘 챙겼어요. 감사해요!" },
+                { en: "Oops! Let me grab my water bottle.", ko: "어이쿠! 물병 챙길게요." },
+              ],
+            },
           ],
           vocab: [
             { word: 'sleepy', pron: '[슬리피]', meaning: '졸린', similar: 'tired (피곤한), drowsy (나른한)', example: 'I am a little sleepy.', video: 'how do you feel sleepy happy kids english' },
@@ -912,6 +929,22 @@
               choices: [
                 { en: "Great! See you at my house!", ko: "좋아! 우리 집에서 보자!" },
                 { en: "Okay, I will wait for you!", ko: "응, 기다리고 있을게!" },
+              ],
+            },
+            {
+              en: "What time should I come over?",
+              ko: "몇 시에 갈까?",
+              choices: [
+                { en: "How about four o'clock after homework?", ko: "숙제 끝나고 4시 어때?" },
+                { en: "You can come at three thirty!", ko: "3시 30분에 와도 돼!" },
+              ],
+            },
+            {
+              en: "Perfect! Should I bring any snacks?",
+              ko: "완벽해! 간식 좀 가져갈까?",
+              choices: [
+                { en: "No need! My mom made cookies for us.", ko: "괜찮아! 엄마가 쿠키 만들어 두셨어." },
+                { en: "Yes, let's share snacks together!", ko: "응, 간식 같이 나눠 먹자!" },
               ],
             },
           ],
@@ -957,6 +990,14 @@
                 { en: "For here, please. Thank you!", ko: "먹고 갈게요. 감사합니다!" },
               ],
             },
+            {
+              en: "It will be ready in about fifteen minutes. Can I have your name?",
+              ko: "15분 정도 걸립니다. 성함이 어떻게 되세요?",
+              choices: [
+                { en: "Sure! It's under Minjun. Do you need my phone number?", ko: "네! 민준입니다. 번호도 필요한가요?" },
+                { en: "No problem, I will wait right here!", ko: "괜찮아요, 여기서 기다릴게요!" },
+              ],
+            },
           ],
           vocab: [
             { word: 'would like', pron: '[우드 라이크]', meaning: '~하고 싶다 / ~을 원하다 (공손)', similar: 'want (원하다), could I get', example: 'I would like a cheese pizza.', video: 'I would like ordering food english' },
@@ -998,6 +1039,22 @@
                 { en: "Sounds good! See you tomorrow!", ko: "좋아! 내일 봐!" },
               ],
             },
+            {
+              en: "By the way, how do you usually get home after school?",
+              ko: "그러고 보니 학교 끝나고 집에 보통 어떻게 가?",
+              choices: [
+                { en: "I usually walk home with my friends.", ko: "보통 친구들이랑 걸어가." },
+                { en: "My mom picks me up in front of the gate.", ko: "엄마가 교문 앞으로 데리러 오셔." },
+              ],
+            },
+            {
+              en: "Nice! Walking with friends makes the day way more fun.",
+              ko: "좋다! 친구랑 같이 걸으면 하루가 훨씬 재밌지.",
+              choices: [
+                { en: "Totally! We always chat about games and snacks.", ko: "맞아! 항상 게임이랑 간식 얘기해." },
+                { en: "Yeah, it's my favorite part of the day!", ko: "응, 하루 중에 제일 좋은 시간이야!" },
+              ],
+            },
           ],
           vocab: [
             { word: 'favorite', pron: '[페이버릿]', meaning: '가장 좋아하는', similar: 'best-loved, preferred', example: 'My favorite subject is art.', video: 'what is your favorite subject english' },
@@ -1037,6 +1094,30 @@
               choices: [
                 { en: "Thank you so much for your help!", ko: "도와주셔서 정말 감사합니다!" },
                 { en: "Great, I can find it easily. Thanks!", ko: "좋아요, 쉽게 찾을 수 있겠네요. 고마워요!" },
+              ],
+            },
+            {
+              en: "Oh, is there a crosswalk on the way? Just be careful.",
+              ko: "아, 가는 길에 횡단보도가 있어요. 조심해서 건너세요.",
+              choices: [
+                { en: "Thanks for the heads-up! I will look both ways.", ko: "알려 주셔서 감사해요! 양쪽 잘 볼게요." },
+                { en: "Got it! Is the library open until six?", ko: "알겠어요! 도서관 6시까지 열려 있나요?" },
+              ],
+            },
+            {
+              en: "Yes, it stays open until seven on weekdays!",
+              ko: "네, 평일에는 7시까지 열어요!",
+              choices: [
+                { en: "Oh, awesome! I have plenty of time to read.", ko: "우와, 좋네요! 책 읽을 시간 충분하겠어요." },
+                { en: "That's great to hear. Have a wonderful afternoon!", ko: "잘됐네요. 좋은 오후 보내세요!" },
+              ],
+            },
+            {
+              en: "You too! Hope you find a really fun book there.",
+              ko: "너도! 거기서 재밌는 책 꼭 찾길 바랄게.",
+              choices: [
+                { en: "Thank you! I'm looking for a mystery story.", ko: "감사해요! 추리 소설 찾아보려고요." },
+                { en: "I will! Thanks again for being so kind.", ko: "그럴게요! 친절하게 알려 주셔서 다시 감사해요." },
               ],
             },
           ],
@@ -1082,6 +1163,14 @@
                 { en: "Actually, I will take one croissant too.", ko: "그러고 보니 크루아상도 하나 추가할게요." },
               ],
             },
+            {
+              en: "Would you like it warmed up? And for here or to go?",
+              ko: "따뜻하게 데워 드릴까요? 드시고 가시나요, 포장인가요?",
+              choices: [
+                { en: "Yes, warmed up and to go, please!", ko: "네, 데워 주시고 포장으로 부탁드려요!" },
+                { en: "No need to warm it up. For here, please.", ko: "데우지 않으셔도 돼요. 먹고 갈게요." },
+              ],
+            },
           ],
           vocab: [
             { word: 'light ice', pron: '[라이트 아이스]', meaning: '얼음 적게', similar: 'less ice (레스 아이스)', example: 'Iced latte with light ice, please.', video: 'light ice less ice cafe english' },
@@ -1121,6 +1210,22 @@
               choices: [
                 { en: "You too! Let's catch up again soon.", ko: "그쪽도요! 조만간 또 얘기 나눠요." },
                 { en: "Thank you! Stay warm and take care!", ko: "감사해요! 따뜻하게 챙기시고 잘 지내세요!" },
+              ],
+            },
+            {
+              en: "Oh, before you go, did your kids enjoy the school festival last week?",
+              ko: "아, 가시기 전에 저번 주 학교 축제 아이들이 좋아했나요?",
+              choices: [
+                { en: "They loved it! Especially the art booth.", ko: "엄청 좋아했어요! 특히 미술 부스요." },
+                { en: "Yes, they talked about it all weekend long.", ko: "네, 주말 내내 그 얘기만 했어요." },
+              ],
+            },
+            {
+              en: "That makes me so happy to hear! Let's grab coffee sometime next week.",
+              ko: "듣기만 해도 기분 좋네요! 다음 주에 언제 커피 한잔해요.",
+              choices: [
+                { en: "I'd love that! I'll text you on Monday.", ko: "너무 좋아요! 월요일에 연락드릴게요." },
+                { en: "Sounds like a plan! Talk soon.", ko: "딱 좋아요! 곧 얘기 나눠요." },
               ],
             },
           ],
@@ -1164,6 +1269,30 @@
                 { en: "Thanks! You've been very helpful.", ko: "감사합니다! 정말 친절하시네요." },
               ],
             },
+            {
+              en: "Also, do you need any recommendations for family-friendly restaurants nearby?",
+              ko: "또한 근처에 아이들과 가기 좋은 식당 추천이 필요하신가요?",
+              choices: [
+                { en: "Yes, please! Somewhere casual within walking distance would be great.", ko: "네! 걸어갈 수 있는 편한 곳이면 좋겠어요." },
+                { en: "That would be wonderful! Do you have a favorite local spot?", ko: "너무 좋죠! 현지 맛집 추천해 주실 곳 있나요?" },
+              ],
+            },
+            {
+              en: "There is a cozy Italian place just two blocks down with great pasta and pizza.",
+              ko: "두 블록만 내려가시면 파스타와 피자가 맛있는 아늑한 이탈리안 식당이 있어요.",
+              choices: [
+                { en: "Perfect! Do we need a reservation for dinner tonight?", ko: "완벽하네요! 오늘 저녁 예약이 필요할까요?" },
+                { en: "My kids will love that! Could you mark it on a map for us?", ko: "아이들이 엄청 좋아하겠다! 지도에 표시해 주실 수 있을까요?" },
+              ],
+            },
+            {
+              en: "I'd be happy to! I'll send the directions and reserve a table for six o'clock if you'd like.",
+              ko: "물론이죠! 원하시면 6시로 예약하고 길 안내도 같이 드릴게요.",
+              choices: [
+                { en: "Yes, six o'clock works great for us. Thanks again!", ko: "네, 6시가 딱 좋아요. 다시 한번 감사드려요!" },
+                { en: "Thank you for going above and beyond!", ko: "세심하게 챙겨 주셔서 정말 감사합니다!" },
+              ],
+            },
           ],
           vocab: [
             { word: 'reservation under', pron: '[레저베이션 언더]', meaning: '~ 이름으로 된 예약', similar: 'booked under (북트 언더)', example: 'A reservation under Seulgi Lee.', video: 'hotel check in reservation under name' },
@@ -1199,6 +1328,11 @@
         g5: [],
         adult: [],
       },
+      feedback: {
+        g3: [],
+        g5: [],
+        adult: [],
+      },
     };
 
     function loadLocal(k, fallback) {
@@ -1215,6 +1349,7 @@
       pets: loadLocal(KEYS.pets, DEFAULT_STATE.pets),
       progress: loadLocal(KEYS.progress, DEFAULT_STATE.progress),
       vocab: loadLocal(KEYS.vocab, DEFAULT_STATE.vocab),
+      feedback: loadLocal(KEYS.feedback, DEFAULT_STATE.feedback),
       activeUserId: localStorage.getItem('ep_active_user') || null,
       geminiKey: localStorage.getItem('ep_gemini_key') || '',
       tab: 'pet', // 'pet' | 'call' | 'vocab' | 'shop'
@@ -1254,6 +1389,7 @@
             if (row.k === KEYS.pets && row.v) { state.pets = { ...DEFAULT_STATE.pets, ...row.v }; localStorage.setItem(KEYS.pets, JSON.stringify(state.pets)); changed = true; }
             if (row.k === KEYS.progress && row.v) { state.progress = { ...DEFAULT_STATE.progress, ...row.v }; localStorage.setItem(KEYS.progress, JSON.stringify(state.progress)); changed = true; }
             if (row.k === KEYS.vocab && row.v) { state.vocab = { ...DEFAULT_STATE.vocab, ...row.v }; localStorage.setItem(KEYS.vocab, JSON.stringify(state.vocab)); changed = true; }
+            if (row.k === KEYS.feedback && row.v) { state.feedback = { ...DEFAULT_STATE.feedback, ...row.v }; localStorage.setItem(KEYS.feedback, JSON.stringify(state.feedback)); changed = true; }
           });
           if (changed && !document.getElementById('modal-root').children.length) render();
         }
@@ -1265,6 +1401,7 @@
             if (row.k === KEYS.pets) state.pets = { ...DEFAULT_STATE.pets, ...row.v };
             if (row.k === KEYS.progress) state.progress = { ...DEFAULT_STATE.progress, ...row.v };
             if (row.k === KEYS.vocab) state.vocab = { ...DEFAULT_STATE.vocab, ...row.v };
+            if (row.k === KEYS.feedback) state.feedback = { ...DEFAULT_STATE.feedback, ...row.v };
             if (!document.getElementById('modal-root').children.length && document.activeElement?.tagName !== 'INPUT') {
               render();
             }
@@ -1302,6 +1439,36 @@
 
     function myVocab() {
       return state.activeUserId ? (state.vocab[state.activeUserId] || []) : [];
+    }
+
+    function myFeedback() {
+      return state.activeUserId ? (state.feedback[state.activeUserId] || []) : [];
+    }
+
+    function evalReplyBonus(text, choices) {
+      const words = (text || '').trim().split(/\s+/).filter(Boolean).length;
+      const score = choices?.length ? matchScore(text, choices) : (words >= 8 ? 85 : (words >= 5 ? 65 : 40));
+      if (words >= 8 || score >= 80) return { tier: '🌟 훌륭해요!', base: 5, bonus: 10, total: 15, color: 'mint' };
+      if (words >= 5 || score >= 60) return { tier: '👏 좋아요!', base: 5, bonus: 5, total: 10, color: 'butter' };
+      return { tier: '💪 도전!', base: 5, bonus: 0, total: 5, color: 'peach' };
+    }
+
+    function recordFeedback(promptEn, myEn, betterEn, tip, evalInfo) {
+      const p = me();
+      if (!p) return;
+      const list = state.feedback[p.id] || [];
+      list.unshift({
+        date: todayStr(),
+        promptEn: promptEn || '',
+        myEn: myEn || '',
+        betterEn: betterEn || '',
+        tip: tip || '',
+        tier: evalInfo.tier,
+        pts: evalInfo.total,
+        color: evalInfo.color,
+      });
+      state.feedback[p.id] = list.slice(0, 40);
+      saveCloud(KEYS.feedback, state.feedback);
     }
 
     function petLevelInfo(love) {
@@ -2099,6 +2266,39 @@
       `;
     }
 
+    function renderFeedbackTab() {
+      const p = me();
+      const list = myFeedback();
+      if (!list.length) {
+        return `
+          <div class="card" style="text-align:center;padding:28px 18px;">
+            <div style="font-size:42px;margin-bottom:8px;">💬</div>
+            <h2 class="card-title" style="justify-content:center;">아직 대화 피드백이 없어요</h2>
+            <p class="card-sub">전화영어를 해 보면 답변 수준별 보너스 포인트와 함께<br/><strong>"이런 경우에는 이런 답변이 좋아요!"</strong> 팁이 자동으로 쌓여요.</p>
+            <button type="button" class="btn btn-primary" data-act="go-tab" data-tab="call">📞 전화영어 시작하기</button>
+          </div>
+        `;
+      }
+      return `
+        <div class="card" style="background:linear-gradient(135deg,#fff5eb,#eef8f4);">
+          <h2 class="card-title">💬 ${escapeHtml(p.nickname)}님의 표현 피드백</h2>
+          <p class="card-sub" style="margin-bottom:0;">내 답변 점수 보너스 + <strong>이런 상황엔 이렇게 말하면 더 자연스러워요!</strong></p>
+        </div>
+        ${list.map(f => `
+          <div class="vocab-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="badge ${escapeHtml(f.color || 'mint')}">${escapeHtml(f.tier)} · +${f.pts}P</span>
+              <span style="font-size:11px;color:var(--ink-muted);">${escapeHtml(f.date)}</span>
+            </div>
+            ${f.promptEn ? `<div class="vocab-line">🦉 <strong>상대 질문:</strong> "${escapeHtml(f.promptEn)}"</div>` : ''}
+            <div class="vocab-line">🗣️ <strong>내 답변:</strong> "${escapeHtml(f.myEn)}"</div>
+            ${f.betterEn ? `<div class="vocab-line" style="background:#f2faf6;border:1px solid #ccebe0;border-radius:12px;padding:8px 10px;margin-top:6px;">💡 <strong>이런 답변이 좋아요!</strong><br/>"${escapeHtml(f.betterEn)}" <button type="button" style="border:none;background:none;color:var(--mint-deep);font-weight:700;cursor:pointer;" data-act="speak-word" data-text="${escapeHtml(f.betterEn)}">🔊 듣기</button></div>` : ''}
+            ${f.tip ? `<div class="vocab-line" style="margin-top:6px;font-size:12px;">${escapeHtml(f.tip)}</div>` : ''}
+          </div>
+        `).join('')}
+      `;
+    }
+
     function render() {
       const app = document.getElementById('app');
       if (!state.activeUserId) {
@@ -2110,6 +2310,7 @@
       if (state.tab === 'pet') body = renderPetTab();
       else if (state.tab === 'call') body = renderCallTab();
       else if (state.tab === 'vocab') body = renderVocabTab();
+      else if (state.tab === 'feedback') body = renderFeedbackTab();
       else if (state.tab === 'shop') body = renderShopTab();
 
       app.innerHTML = `
@@ -2126,8 +2327,9 @@
         ${body}
         <nav class="bottom-nav">
           <button type="button" class="nav-btn ${state.tab === 'pet' ? 'active' : ''}" data-act="go-tab" data-tab="pet"><span class="ico">🐾</span>내 동물</button>
-          <button type="button" class="nav-btn ${state.tab === 'call' ? 'active' : ''}" data-act="go-tab" data-tab="call"><span class="ico">📞</span>전화영어</button>
-          <button type="button" class="nav-btn ${state.tab === 'vocab' ? 'active' : ''}" data-act="go-tab" data-tab="vocab"><span class="ico">📒</span>복습노트</button>
+          <button type="button" class="nav-btn ${state.tab === 'call' ? 'active' : ''}" data-act="go-tab" data-tab="call"><span class="ico">📞</span>전화</button>
+          <button type="button" class="nav-btn ${state.tab === 'vocab' ? 'active' : ''}" data-act="go-tab" data-tab="vocab"><span class="ico">📒</span>복습</button>
+          <button type="button" class="nav-btn ${state.tab === 'feedback' ? 'active' : ''}" data-act="go-tab" data-tab="feedback"><span class="ico">💬</span>피드백</button>
           <button type="button" class="nav-btn ${state.tab === 'shop' ? 'active' : ''}" data-act="go-tab" data-tab="shop"><span class="ico">🛍️</span>가게</button>
         </nav>
       `;
@@ -2281,9 +2483,12 @@
       const clean = (text || '').trim();
       if (!clean) return;
       if (s.mode === 'free') {
+        const lastPrompt = s.curEn || '';
+        const evalInfo = evalReplyBonus(clean, null);
         s.history.push({ who: 'me', en: clean, ko: '' });
         s.aiContents.push({ role: 'user', parts: [{ text: clean }] });
-        addPoints(5, '자연스러운 한 마디!');
+        addPoints(evalInfo.total, evalInfo.bonus ? `${evalInfo.tier} 보너스 +${evalInfo.bonus}P` : evalInfo.tier);
+        recordFeedback(lastPrompt, clean, '', evalInfo.bonus >= 10 ? '길고 자연스럽게 아주 잘 대답했어요!' : '조금 더 긴 문장으로 이유를 덧붙여 보면 보너스 +10P!', evalInfo);
         s.step += 1;
         render();
         try {
@@ -2307,15 +2512,12 @@
       }
       const cur = s.lesson.turns[s.step];
       if (!cur) return;
-      const score = matchScore(clean, cur.choices);
+      const evalInfo = evalReplyBonus(clean, cur.choices);
       const matched = cur.choices.find(c => c.en.toLowerCase() === clean.toLowerCase());
       s.history.push({ who: 'me', en: clean, ko: matched ? matched.ko : '' });
-      addPoints(5, '잘 말했어요!');
-      if (score >= 70) {
-        state.lastFeedback = `🌟 발음·문장이 정말 정확해요! (+5P)`;
-      } else {
-        state.lastFeedback = `👏 좋아요! 예시처럼 "${cur.choices[0].en}"도 한 번 따라 말해 보세요. (+5P)`;
-      }
+      addPoints(evalInfo.total, evalInfo.bonus ? `${evalInfo.tier} 보너스 +${evalInfo.bonus}P` : evalInfo.tier);
+      recordFeedback(cur.en, clean, cur.choices[0].en, evalInfo.bonus >= 10 ? '완벽한 표현이에요!' : '위 추천 문장으로 한 번 더 따라 말해 보면 훨씬 자연스러워요!', evalInfo);
+      state.lastFeedback = `${evalInfo.tier} (+${evalInfo.total}P)`;
       s.step += 1;
       if (s.step >= s.lesson.turns.length) {
         stopCallTimer();
