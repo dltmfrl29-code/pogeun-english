@@ -2259,11 +2259,6 @@
             <span class="badge butter" style="padding:2px 7px;">Lv.${lv.lv}</span>
           </div>
           <div class="meadow-speech">${escapeHtml(curSpeech)}</div>
-          ${others.map((o, k) => {
-            const sp = PET_CATALOG.find(x => x.id === o.pt.type) || PET_CATALOG[0];
-            const leftPct = 10 + (k % 3) * 16;
-            return `<img src="${sp.img}" data-act="switch-pet" data-idx="${o.i}" title="${escapeHtml(o.pt.name)}" style="position:absolute;left:${leftPct}%;bottom:16px;width:54px;height:auto;cursor:pointer;z-index:2;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.12));opacity:0.95;" />`;
-          }).join('')}
           ${hasHouse ? `<img class="meadow-house" src="item-house.png" alt="아기 집" />` : ''}
           ${(pet.items || []).includes('bed') ? `<img src="item-bed.png" alt="침대" style="position:absolute;left:8%;bottom:12px;width:72px;height:auto;pointer-events:none;z-index:2;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.12));" />` : ''}
           ${(pet.items || []).includes('ribbon') ? `<img src="item-ribbon.png" alt="리본" style="position:absolute;right:14%;top:22px;width:44px;height:auto;pointer-events:none;z-index:4;filter:drop-shadow(0 3px 5px rgba(0,0,0,0.12));" />` : ''}
@@ -2309,8 +2304,8 @@
             </div>
           </div>
           <div style="display:flex;gap:8px;">
-            <button type="button" class="btn btn-primary" style="flex:1.2;" data-act="go-tab" data-tab="call">📞 영어 전화하러 가기</button>
-            <button type="button" class="btn btn-mint" style="flex:1;" data-act="go-tab" data-tab="shop">🍪 간식·용품 가게</button>
+            <button type="button" class="btn btn-primary" style="flex:1;white-space:nowrap;font-size:13.5px;padding:12px 8px;" data-act="go-tab" data-tab="call">📞 영어 전화하기</button>
+            <button type="button" class="btn btn-mint" style="flex:1;white-space:nowrap;font-size:13.5px;padding:12px 8px;" data-act="go-tab" data-tab="shop">🍪 간식·용품 가게</button>
           </div>
         </div>
 
@@ -3263,14 +3258,15 @@
           <div class="modal-backdrop" data-act="close-modal">
             <div class="modal" onclick="event.stopPropagation()" style="max-height:82vh;overflow-y:auto;">
               <h3 style="margin:0 0 6px;">🐾 새 가족 친구 입양하기</h3>
-              <p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 10px;">보유 포인트: <strong>${p?.points || 0}P</strong> · 여러 마리를 정원에서 함께 키워 보세요!</p>
+              <p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 8px;">보유 포인트: <strong>${p?.points || 0}P</strong> · 친구를 누르면 <strong>바로 입양</strong>돼요!</p>
+              <input id="quick-adopt-name" type="text" placeholder="이름 입력 (비워두면 기본 이름)" style="width:100%;box-sizing:border-box;padding:8px 12px;border-radius:12px;border:1px solid #e6d5c9;font-size:13px;margin-bottom:10px;" />
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                 ${PET_CATALOG.map(sp => `
                   <div style="background:#fffaf3;border:1.5px solid #efe3d6;border-radius:14px;padding:10px;text-align:center;">
                     <img src="${sp.img}" style="width:68px;height:68px;object-fit:contain;" />
                     <div style="font-size:13px;font-weight:800;color:#4a3933;">${escapeHtml(sp.name)}</div>
                     <div style="font-size:11.5px;color:#b86200;margin:2px 0 6px;">${sp.price === 0 ? '무료' : `${sp.price}P`}</div>
-                    <button type="button" class="btn btn-mint btn-sm btn-block" data-act="open-adopt" data-id="${sp.id}">입양하기</button>
+                    <button type="button" class="btn btn-mint btn-sm btn-block" data-act="confirm-adopt-quick" data-id="${sp.id}">바로 입양</button>
                   </div>
                 `).join('')}
               </div>
@@ -3295,11 +3291,11 @@
         }
         return;
       }
-      if (act === 'confirm-adopt') {
+      if (act === 'confirm-adopt-quick' || act === 'confirm-adopt') {
         const p = me();
         const spec = PET_CATALOG.find(x => x.id === el.dataset.id);
         if (!spec || p.points < spec.price) { showToast('포인트가 부족해요!'); return; }
-        const name = (document.getElementById('adopt-name-input')?.value || '').trim() || spec.name;
+        const name = (document.getElementById('quick-adopt-name')?.value || document.getElementById('adopt-name-input')?.value || '').trim() || spec.name;
         p.points -= spec.price;
         const newPet = {
           uid: `pet-${Date.now()}-${Math.floor(Math.random()*999)}`,
