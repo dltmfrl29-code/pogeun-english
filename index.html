@@ -769,6 +769,7 @@
       pets: 'ep_pets',
       vocab: 'ep_vocab',
       feedback: 'ep_feedback',
+      settings: 'ep_settings',
     };
 
     const PET_CATALOG = [
@@ -1390,6 +1391,7 @@
             if (row.k === KEYS.progress && row.v) { state.progress = { ...DEFAULT_STATE.progress, ...row.v }; localStorage.setItem(KEYS.progress, JSON.stringify(state.progress)); changed = true; }
             if (row.k === KEYS.vocab && row.v) { state.vocab = { ...DEFAULT_STATE.vocab, ...row.v }; localStorage.setItem(KEYS.vocab, JSON.stringify(state.vocab)); changed = true; }
             if (row.k === KEYS.feedback && row.v) { state.feedback = { ...DEFAULT_STATE.feedback, ...row.v }; localStorage.setItem(KEYS.feedback, JSON.stringify(state.feedback)); changed = true; }
+            if (row.k === KEYS.settings && row.v && row.v.geminiKey) { state.geminiKey = row.v.geminiKey; localStorage.setItem('ep_gemini_key', row.v.geminiKey); changed = true; }
           });
           if (changed && !document.getElementById('modal-root').children.length) render();
         }
@@ -1402,6 +1404,11 @@
             if (row.k === KEYS.progress) state.progress = { ...DEFAULT_STATE.progress, ...row.v };
             if (row.k === KEYS.vocab) state.vocab = { ...DEFAULT_STATE.vocab, ...row.v };
             if (row.k === KEYS.feedback) state.feedback = { ...DEFAULT_STATE.feedback, ...row.v };
+            if (row.k === KEYS.settings && row.v && row.v.geminiKey !== undefined) {
+              state.geminiKey = row.v.geminiKey || '';
+              if (state.geminiKey) localStorage.setItem('ep_gemini_key', state.geminiKey);
+              else localStorage.removeItem('ep_gemini_key');
+            }
             if (!document.getElementById('modal-root').children.length && document.activeElement?.tagName !== 'INPUT') {
               render();
             }
@@ -1829,9 +1836,9 @@
           <option value="0.92" ${state.speechRate > 0.8 && state.speechRate < 1 ? 'selected' : ''}>보통 (자연스럽게)</option>
           <option value="1.05" ${state.speechRate >= 1 ? 'selected' : ''}>조금 빠르게 (원어민 속도)</option>
         </select>
-        <label style="font-size:12px;color:var(--ink-soft);">🤖 진짜 자유 대화용 Gemini API 키 (내 기기에만 저장)</label>
-        <input id="prof-gemini-input" type="password" class="text-input" style="width:100%;margin:4px 0 4px;" placeholder="AIza... (무료 키 입력 시 자유 대화 켜짐)" value="${escapeHtml(state.geminiKey)}" />
-        <div style="font-size:11px;color:var(--ink-muted);margin-bottom:14px;">GitHub에는 올라가지 않고 이 휴대폰에만 안전하게 보관돼요.</div>
+        <label style="font-size:12px;color:var(--ink-soft);">🤖 가족 공용 자유 대화용 Gemini API 키 (1번만 저장)</label>
+        <input id="prof-gemini-input" type="password" class="text-input" style="width:100%;margin:4px 0 4px;" placeholder="AIza... (한 번 저장하면 폰 3대 자동 연결)" value="${escapeHtml(state.geminiKey)}" />
+        <div style="font-size:11px;color:var(--ink-muted);margin-bottom:14px;">GitHub에는 올라가지 않고, 우리 가족 폰 3대끼리 실시간 공유돼요!</div>
         <div style="display:flex;gap:8px;margin-bottom:8px;">
           <button type="button" class="btn btn-soft" style="flex:1;" data-act="close-modal">닫기</button>
           <button type="button" class="btn btn-primary" style="flex:1;" data-act="save-profile">저장</button>
@@ -2579,6 +2586,7 @@
         state.geminiKey = gKey;
         if (gKey) localStorage.setItem('ep_gemini_key', gKey);
         else localStorage.removeItem('ep_gemini_key');
+        saveCloud(KEYS.settings, { geminiKey: gKey });
         saveCloud(KEYS.profiles, state.profiles);
         closeModal();
         showToast('프로필을 저장했어요! ✨');
