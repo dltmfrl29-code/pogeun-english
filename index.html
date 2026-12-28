@@ -1727,10 +1727,22 @@
     function renderCallOnly() {
       const ring = document.querySelector('.phone-avatar-ring');
       const wave = document.querySelector('.wave-bars');
+      const micBtn = document.getElementById('call-mic-btn');
+      const micLbl = document.getElementById('call-mic-label');
       if (ring) ring.classList.toggle('speaking', !!state.speaking);
       if (wave) {
         wave.classList.toggle('active', !!state.speaking);
         wave.classList.toggle('listen', !!state.listening);
+      }
+      if (micBtn) {
+        micBtn.style.background = state.listening ? 'linear-gradient(135deg,#ff5a52,#e0352d)' : 'rgba(255,255,255,0.96)';
+        micBtn.style.color = state.listening ? '#fff' : '#5b463e';
+        micBtn.style.border = state.listening ? 'none' : '1.5px solid #e6d5c9';
+        micBtn.style.boxShadow = state.listening ? '0 0 0 8px rgba(224,53,45,0.22)' : '0 4px 12px rgba(0,0,0,0.08)';
+      }
+      if (micLbl) {
+        micLbl.textContent = state.listening ? '마이크 ON' : '마이크 OFF';
+        micLbl.style.color = state.listening ? '#d13a32' : '#6b554c';
       }
     }
 
@@ -2215,8 +2227,8 @@
               <div class="call-btn-label">다시 듣기</div>
             </div>
             <div>
-              <button type="button" class="call-circle-btn" style="background:${state.listening ? 'linear-gradient(135deg,#ff6b6b,#e03e36)' : '#d6d2ce'};color:${state.listening ? '#fff' : '#6e6864'};box-shadow:${state.listening ? '0 0 0 8px rgba(224,62,54,0.22)' : '0 4px 10px rgba(0,0,0,0.08)'};" data-act="tap-mic">${state.listening ? '🎤' : '🔇'}</button>
-              <div class="call-btn-label" style="color:${state.listening ? '#d13a32' : '#7b7470'};">${state.listening ? '마이크 ON' : '마이크 OFF'}</div>
+              <button type="button" id="call-mic-btn" class="call-circle-btn" style="background:${state.listening ? 'linear-gradient(135deg,#ff5a52,#e0352d)' : 'rgba(255,255,255,0.96)'};color:${state.listening ? '#fff' : '#5b463e'};border:${state.listening ? 'none' : '1.5px solid #e6d5c9'};box-shadow:${state.listening ? '0 0 0 8px rgba(224,53,45,0.22)' : '0 4px 12px rgba(0,0,0,0.08)'};" data-act="tap-mic">🎤</button>
+              <div class="call-btn-label" id="call-mic-label" style="color:${state.listening ? '#d13a32' : '#6b554c'};">${state.listening ? '마이크 ON' : '마이크 OFF'}</div>
             </div>
             <div>
               <button type="button" class="call-circle-btn hangup" style="width:54px;height:54px;font-size:20px;" data-act="end-call">✕</button>
@@ -2473,6 +2485,33 @@
       return `You are Owl Teacher, a friendly native English conversation partner chatting naturally by phone with a Korean mom (adult, level: ${p.level}). Speak casually and warmly like a real friend (1-3 natural sentences per reply). React genuinely to what she says and keep the small talk flowing. Reply in English only.${coachRule}${memBlock}`;
     }
 
+    const FREE_TOPICS = {
+      g3: [
+        { topic: 'ordering ice cream at a sunny park', opener: "Ooh, it's so sunny today! I'm at the ice cream truck—what flavor do you want?" },
+        { topic: 'visiting a cute bakery', opener: "Mmm, something smells so good in this bakery! Do you like sweet bread or chocolate cookies?" },
+        { topic: 'talking about a favorite pet or toy', opener: "Guess what! I just saw a super fluffy puppy outside. What's your favorite animal?" },
+        { topic: 'planning a fun weekend picnic', opener: "Let's go on a picnic this weekend! What yummy snack should we pack in our basket?" },
+        { topic: 'school lunch time', opener: "Ding-dong! It's lunchtime! What did you eat for lunch today?" },
+        { topic: 'a rainy afternoon at home', opener: "Oh no, it's raining outside! What do you like to play indoors on a rainy day?" },
+      ],
+      g5: [
+        { topic: 'inviting a friend over after school', opener: "Hey! School's finally over! Want to hang out at my place this afternoon?" },
+        { topic: 'ordering lunch at a café', opener: "Welcome to Sunny Café! I'm super hungry today—what are you thinking of ordering?" },
+        { topic: 'planning a dream family trip', opener: "If your family could fly anywhere this vacation, where would you love to go?" },
+        { topic: 'favorite movie or game', opener: "I just watched an awesome movie last night! What's a movie or game you really love?" },
+        { topic: 'school club or hobby', opener: "Hey, are you joining any fun clubs or doing a cool hobby these days?" },
+        { topic: 'birthday party surprise', opener: "We're planning a secret birthday party! What kind of cake and games should we have?" },
+      ],
+      adult: [
+        { topic: 'catching up at a neighborhood café', opener: "Hey! I just grabbed an iced americano—need a quick break? How's your week been treating you?" },
+        { topic: 'checking in at a boutique hotel', opener: "Good afternoon! Welcome to our hotel—did you have a smooth trip getting here today?" },
+        { topic: 'grocery shopping for tonight\'s dinner', opener: "I'm standing in the grocery store totally out of ideas! What are you making for dinner tonight?" },
+        { topic: 'weekend outing with the kids', opener: "The weekend is almost here! Any fun plans with the kids, or are you hoping to just relax?" },
+        { topic: 'recommending a good show or book', opener: "I finally finished my book last night and need something new! Seen any great shows lately?" },
+        { topic: 'calling a cozy local restaurant', opener: "Hi there! Thinking of booking a table tonight—do you prefer somewhere quiet or lively with the family?" },
+      ],
+    };
+
     async function startFreeCall() {
       const p = me();
       if (!p) return;
@@ -2484,17 +2523,16 @@
       state.lastFeedback = null;
       state.showKoHint = false;
       state.showCallSub = false;
-      let opener = p.ageGroup === 'g3'
-        ? "Hi there! It's Owl Teacher! How was your day today?"
-        : (p.ageGroup === 'g5'
-          ? "Hey! Good to hear your voice! What did you do today?"
-          : "Hey there! How's your day going so far? Anything fun happen today?");
-      if (p.lastCall && p.lastCall.words?.length) {
-        try {
-          const customOpener = await callGemini(agePrompt(p), [{ role: 'user', parts: [{ text: 'Start a brand new friendly phone call with 1-2 short sentences that warmly recalls our last chat and gently leads into a similar situation to practice the previous words. English only.' }] }]);
-          if (customOpener) opener = customOpener;
-        } catch (e) {}
-      }
+      const pool = FREE_TOPICS[p.ageGroup] || FREE_TOPICS.adult;
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      let opener = chosen.opener;
+      try {
+        const promptReq = p.lastCall && p.lastCall.words?.length
+          ? `Start a brand new lively phone call about a FRESH situation related to "${chosen.topic}", with 1-2 short natural sentences. You can casually weave in a tiny callback to a word from last time (${p.lastCall.words.slice(0, 2).join(', ')}). Never start with "How was your day". English only.`
+          : `Start a brand new lively phone call right in the middle of this situation: "${chosen.topic}". Write 1-2 short natural friendly sentences. Do NOT use generic greetings like "How was your day today". English only.`;
+        const customOpener = await callGemini(agePrompt(p), [{ role: 'user', parts: [{ text: promptReq }] }]);
+        if (customOpener) opener = customOpener;
+      } catch (e) {}
       state.callSession = {
         mode: 'free',
         lesson: { id: 'free_' + Date.now(), title: '자유 수다 통화', situation: 'Real-time AI Voice Chat', turns: [{ en: opener, ko: '' }], vocab: [], feedback: '' },
@@ -2593,16 +2631,41 @@
       if (!clean) return;
       if (s.mode === 'free') {
         const lastPrompt = s.curEn || '';
-        const evalInfo = evalReplyBonus(clean, null);
         s.history.push({ who: 'me', en: clean, ko: '' });
         s.aiContents.push({ role: 'user', parts: [{ text: clean }] });
-        addPoints(evalInfo.total, evalInfo.bonus ? `${evalInfo.tier} 보너스 +${evalInfo.bonus}P` : evalInfo.tier);
-        recordFeedback(lastPrompt, clean, '', evalInfo.bonus >= 10 ? '길고 자연스럽게 아주 잘 대답했어요!' : '조금 더 긴 문장으로 이유를 덧붙여 보면 보너스 +10P!', evalInfo);
         s.step += 1;
         render();
         try {
-          const reply = await callGemini(agePrompt(me()), s.aiContents);
-          const aiText = reply || "That sounds really nice! Tell me a little more about that.";
+          const judgePrompt = `${agePrompt(me())}\nIMPORTANT: Respond ONLY in valid JSON (no markdown fences) with these exact keys: {"reply":"your natural spoken response to keep the call going","pts":0 or 5 or 10 or 15,"tier":"short Korean badge","better":"optional natural English phrasing","tip":"short Korean tip"}.\nSTRICT point rule for "pts":\n- 0 if the reply does NOT fit the situation, is off-topic, just filler ("hmm"/"um"), random noise, or pure Korean without trying English ("😅 상황에 안 맞아 0P").\n- 5 if it fits the situation in simple/partial English ("💪 알맞아요!").\n- 10 if it fits naturally in a good sentence ("👏 좋아요!").\n- 15 if it fits very naturally with rich detail ("🌟 훌륭해요!").`;
+          const raw = await callGemini(judgePrompt, s.aiContents);
+          let aiText = '';
+          let pts = 0;
+          let tier = '😅 다시 도전';
+          let better = '';
+          let tip = '질문 상황에 맞는 영어로 한 마디 더 말해 보세요!';
+          try {
+            const parsed = JSON.parse((raw || '').replace(/```json|```/g, '').trim());
+            aiText = (parsed.reply || '').trim();
+            pts = [0, 5, 10, 15].includes(Number(parsed.pts)) ? Number(parsed.pts) : 0;
+            tier = parsed.tier || (pts >= 15 ? '🌟 훌륭해요!' : pts >= 10 ? '👏 좋아요!' : pts >= 5 ? '💪 알맞아요!' : '😅 다시 도전');
+            better = parsed.better || '';
+            tip = parsed.tip || '';
+          } catch (pe) {
+            aiText = (raw || '').trim();
+            pts = 0;
+          }
+          if (!aiText) aiText = "Oh, tell me a little more about that!";
+          if (pts > 0) {
+            addPoints(pts, tier);
+          } else {
+            showToast(`${tier} · 상황에 맞는 대답일 때만 포인트가 올라요! (0P)`);
+          }
+          recordFeedback(lastPrompt, clean, better, tip, {
+            tier,
+            pts,
+            total: pts,
+            color: pts >= 15 ? 'mint' : pts >= 10 ? 'butter' : pts >= 5 ? 'peach' : 'peach',
+          });
           s.curEn = aiText;
           s.lesson.turns = [{ en: aiText, ko: '' }];
           s.history.push({ who: 'tutor', en: aiText, ko: '' });
@@ -2621,11 +2684,18 @@
       }
       const cur = s.lesson.turns[s.step];
       if (!cur) return;
-      const evalInfo = evalReplyBonus(clean, cur.choices);
+      const fitScore = matchScore(clean, cur.choices);
+      const evalInfo = fitScore < 35
+        ? { tier: '😅 상황에 안 맞아요', base: 0, bonus: 0, total: 0, color: 'peach' }
+        : evalReplyBonus(clean, cur.choices);
       const matched = cur.choices.find(c => c.en.toLowerCase() === clean.toLowerCase());
       s.history.push({ who: 'me', en: clean, ko: matched ? matched.ko : '' });
-      addPoints(evalInfo.total, evalInfo.bonus ? `${evalInfo.tier} 보너스 +${evalInfo.bonus}P` : evalInfo.tier);
-      recordFeedback(cur.en, clean, cur.choices[0].en, evalInfo.bonus >= 10 ? '완벽한 표현이에요!' : '위 추천 문장으로 한 번 더 따라 말해 보면 훨씬 자연스러워요!', evalInfo);
+      if (evalInfo.total > 0) {
+        addPoints(evalInfo.total, evalInfo.bonus ? `${evalInfo.tier} 보너스 +${evalInfo.bonus}P` : evalInfo.tier);
+      } else {
+        showToast('😅 상황에 맞는 표현일 때만 포인트가 올라요! (0P)');
+      }
+      recordFeedback(cur.en, clean, cur.choices[0].en, evalInfo.total === 0 ? '위 추천 문장처럼 상황에 맞게 다시 말해 보세요!' : (evalInfo.bonus >= 10 ? '완벽한 표현이에요!' : '위 추천 문장으로 한 번 더 따라 말해 보면 훨씬 자연스러워요!'), evalInfo);
       state.lastFeedback = `${evalInfo.tier} (+${evalInfo.total}P)`;
       s.step += 1;
       if (s.step >= s.lesson.turns.length) {
