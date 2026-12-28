@@ -2348,38 +2348,56 @@
     // ─────────────────────────────────────────────
     // 7. 이벤트 위임
     // ─────────────────────────────────────────────
+    let __cachedGeminiModel = null;
+
+    async function discoverGeminiModel(key) {
+      if (__cachedGeminiModel) return __cachedGeminiModel;
+      const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`;
+      const res = await fetch(listUrl);
+      if (!res.ok) {
+        let detail = '';
+        try { const ej = await res.json(); detail = ej?.error?.message || ''; } catch (e) {}
+        throw new Error(`목록 조회 실패 (${res.status}) ${detail.slice(0, 60)}`);
+      }
+      const data = await res.json();
+      const avail = (data?.models || []).filter(m =>
+        Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent')
+      );
+      const names = avail.map(m => (m.name || '').replace(/^models\//, ''));
+      const preferred =
+        names.find(n => /^gemini-2\.5-flash/.test(n) && !/lite|image|tts|audio/.test(n)) ||
+        names.find(n => /^gemini-.*flash/.test(n) && !/image|tts|audio/.test(n)) ||
+        names.find(n => /^gemini-/.test(n) && !/image|tts|audio|embedding/.test(n)) ||
+        names[0];
+      if (!preferred) throw new Error('사용 가능한 모델이 없어요');
+      __cachedGeminiModel = preferred;
+      return preferred;
+    }
+
     async function callGemini(systemPrompt, contents, overrideKey) {
       const key = (overrideKey !== undefined ? overrideKey : state.geminiKey).trim();
       if (!key) throw new Error('키가 비어 있어요');
-      const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest', 'gemini-1.5-flash'];
-      let lastErr = '';
-      for (const m of models) {
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemPrompt }] },
-              contents,
-              generationConfig: { temperature: 0.85, maxOutputTokens: 220 },
-            }),
-          });
-          if (!res.ok) {
-            let detail = '';
-            try { const ej = await res.json(); detail = ej?.error?.message || ''; } catch (e) {}
-            lastErr = `${m} (${res.status}) ${detail.slice(0, 60)}`;
-            if (res.status === 404 || res.status === 400 || res.status === 429) continue;
-            throw new Error(lastErr);
-          }
-          const data = await res.json();
-          const txt = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
-          if (txt) return txt;
-        } catch (e) {
-          lastErr = String(e.message || e).slice(0, 90);
-        }
+      if (overrideKey !== undefined) __cachedGeminiModel = null;
+      const model = await discoverGeminiModel(key);
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents,
+          generationConfig: { temperature: 0.85, maxOutputTokens: 256 },
+        }),
+      });
+      if (!res.ok) {
+        let detail = '';
+        try { const ej = await res.json(); detail = ej?.error?.message || ''; } catch (e) {}
+        throw new Error(`${model} (${res.status}) ${detail.slice(0, 70)}`);
       }
-      throw new Error(lastErr || '연결 실패');
+      const data = await res.json();
+      const txt = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+      if (!txt) throw new Error(`${model}: 빈 응답`);
+      return txt;
     }
 
     function agePrompt(p) {
