@@ -1448,8 +1448,42 @@
       return state.activeUserId ? state.profiles[state.activeUserId] : null;
     }
 
+    function ensurePetRoster(uid) {
+      const box = state.pets[uid];
+      if (!box) return null;
+      if (!Array.isArray(box.roster) || !box.roster.length) {
+        const clone = {
+          uid: `pet-${Date.now()}-${Math.floor(Math.random()*999)}`,
+          type: box.type,
+          name: box.name,
+          hunger: box.hunger ?? 80,
+          happy: box.happy ?? 90,
+          love: box.love ?? 10,
+          clean: box.clean ?? 90,
+          health: box.health ?? 95,
+          poops: box.poops ?? 0,
+          items: box.items || [],
+          lastCareDate: box.lastCareDate || todayStr(),
+          lastSeenAt: box.lastSeenAt || Date.now(),
+          adoptedAt: box.adoptedAt || todayStr(),
+        };
+        box.roster = [clone];
+        box.activeIdx = 0;
+      }
+      if (box.activeIdx === undefined || box.activeIdx < 0 || box.activeIdx >= box.roster.length) box.activeIdx = 0;
+      return box;
+    }
+
+    function myPetList() {
+      if (!state.activeUserId) return [];
+      const box = ensurePetRoster(state.activeUserId);
+      return box ? box.roster : [];
+    }
+
     function myPet() {
-      return state.activeUserId ? state.pets[state.activeUserId] : null;
+      if (!state.activeUserId) return null;
+      const box = ensurePetRoster(state.activeUserId);
+      return box ? box.roster[box.activeIdx] : null;
     }
 
     function myVocab() {
@@ -2200,13 +2234,36 @@
       const curPose = upsetMsg && spec.poses?.sad ? 'sad' : state.petPose;
       const curSpeech = upsetMsg || state.petSpeech;
       const poopPositions = [18, 76, 62];
+      const petList = myPetList();
+      const activeBox = ensurePetRoster(p.id);
+      const activeIdx = activeBox ? activeBox.activeIdx : 0;
+      const others = petList.map((pt, i) => ({ pt, i })).filter(x => x.i !== activeIdx);
+      const rosterBarHtml = `
+        <div style="display:flex;gap:6px;align-items:center;overflow-x:auto;padding:2px 2px 8px;margin-bottom:2px;">
+          ${petList.map((pt, i) => {
+            const sp = PET_CATALOG.find(x => x.id === pt.type) || PET_CATALOG[0];
+            const isAct = i === activeIdx;
+            return `<button type="button" data-act="switch-pet" data-idx="${i}" style="flex-shrink:0;display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;border:1.5px solid ${isAct ? '#e6a962' : '#e6d5c9'};background:${isAct ? '#fff4e0' : '#fff'};font-size:12px;font-weight:${isAct ? '800' : '600'};color:#4a3933;cursor:pointer;">
+              <img src="${sp.img}" style="width:20px;height:20px;object-fit:contain;" />
+              <span>${escapeHtml(pt.name)}</span>
+            </button>`;
+          }).join('')}
+          <button type="button" data-act="open-adopt-more" style="flex-shrink:0;padding:5px 11px;border-radius:999px;border:1.5px dashed #9adbb8;background:#f2faf6;font-size:12px;font-weight:700;color:#23755f;cursor:pointer;">+ 입양</button>
+        </div>
+      `;
       return `
+        ${rosterBarHtml}
         <div class="meadow-stage" data-act="pet-tap">
           <div class="meadow-nameplate">
             <span>${escapeHtml(pet.name)}</span>
             <span class="badge butter" style="padding:2px 7px;">Lv.${lv.lv}</span>
           </div>
           <div class="meadow-speech">${escapeHtml(curSpeech)}</div>
+          ${others.map((o, k) => {
+            const sp = PET_CATALOG.find(x => x.id === o.pt.type) || PET_CATALOG[0];
+            const leftPct = 10 + (k % 3) * 16;
+            return `<img src="${sp.img}" data-act="switch-pet" data-idx="${o.i}" title="${escapeHtml(o.pt.name)}" style="position:absolute;left:${leftPct}%;bottom:16px;width:54px;height:auto;cursor:pointer;z-index:2;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.12));opacity:0.95;" />`;
+          }).join('')}
           ${hasHouse ? `<img class="meadow-house" src="item-house.png" alt="아기 집" />` : ''}
           ${(pet.items || []).includes('bed') ? `<img src="item-bed.png" alt="침대" style="position:absolute;left:8%;bottom:12px;width:72px;height:auto;pointer-events:none;z-index:2;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.12));" />` : ''}
           ${(pet.items || []).includes('ribbon') ? `<img src="item-ribbon.png" alt="리본" style="position:absolute;right:14%;top:22px;width:44px;height:auto;pointer-events:none;z-index:4;filter:drop-shadow(0 3px 5px rgba(0,0,0,0.12));" />` : ''}
@@ -3199,21 +3256,81 @@
         return;
       }
       if (act === 'open-adopt') { openAdoptModal(el.dataset.id); return; }
+      if (act === 'open-adopt-more') {
+        const p = me();
+        const root = document.getElementById('modal-root');
+        root.innerHTML = `
+          <div class="modal-backdrop" data-act="close-modal">
+            <div class="modal" onclick="event.stopPropagation()" style="max-height:82vh;overflow-y:auto;">
+              <h3 style="margin:0 0 6px;">🐾 새 가족 친구 입양하기</h3>
+              <p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 10px;">보유 포인트: <strong>${p?.points || 0}P</strong> · 여러 마리를 정원에서 함께 키워 보세요!</p>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                ${PET_CATALOG.map(sp => `
+                  <div style="background:#fffaf3;border:1.5px solid #efe3d6;border-radius:14px;padding:10px;text-align:center;">
+                    <img src="${sp.img}" style="width:68px;height:68px;object-fit:contain;" />
+                    <div style="font-size:13px;font-weight:800;color:#4a3933;">${escapeHtml(sp.name)}</div>
+                    <div style="font-size:11.5px;color:#b86200;margin:2px 0 6px;">${sp.price === 0 ? '무료' : `${sp.price}P`}</div>
+                    <button type="button" class="btn btn-mint btn-sm btn-block" data-act="open-adopt" data-id="${sp.id}">입양하기</button>
+                  </div>
+                `).join('')}
+              </div>
+              <button type="button" class="btn btn-soft btn-block" style="margin-top:10px;" data-act="close-modal">닫기</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      if (act === 'switch-pet') {
+        const p = me();
+        const box = p ? ensurePetRoster(p.id) : null;
+        if (!box) return;
+        const idx = Number(el.dataset.idx);
+        if (idx >= 0 && idx < box.roster.length) {
+          box.activeIdx = idx;
+          const pt = box.roster[idx];
+          state.petSpeech = `안녕! ${pt.name}예요! 오늘도 같이 놀아요~ 💕`;
+          state.petPose = 'idle';
+          saveCloud(KEYS.pets, state.pets);
+          render();
+        }
+        return;
+      }
       if (act === 'confirm-adopt') {
         const p = me();
         const spec = PET_CATALOG.find(x => x.id === el.dataset.id);
         if (!spec || p.points < spec.price) { showToast('포인트가 부족해요!'); return; }
         const name = (document.getElementById('adopt-name-input')?.value || '').trim() || spec.name;
         p.points -= spec.price;
-        const prevItems = state.pets[p.id]?.items || [];
-        state.pets[p.id] = { type: spec.id, name, hunger: 80, happy: 90, love: 10, clean: 90, health: 95, poops: 0, lastCareDate: todayStr(), items: prevItems, adoptedAt: todayStr() };
+        const newPet = {
+          uid: `pet-${Date.now()}-${Math.floor(Math.random()*999)}`,
+          type: spec.id,
+          name,
+          hunger: 80,
+          happy: 90,
+          love: 10,
+          clean: 90,
+          health: 95,
+          poops: 0,
+          lastCareDate: todayStr(),
+          lastSeenAt: Date.now(),
+          items: [],
+          adoptedAt: todayStr(),
+        };
+        const existingBox = state.pets[p.id];
+        if (!existingBox) {
+          state.pets[p.id] = { ...newPet, roster: [newPet], activeIdx: 0 };
+        } else {
+          const box = ensurePetRoster(p.id);
+          box.roster.push(newPet);
+          box.activeIdx = box.roster.length - 1;
+        }
         saveCloud(KEYS.profiles, state.profiles);
         saveCloud(KEYS.pets, state.pets);
         state.petSpeech = `안녕! 내 이름은 ${name}야! 💕`;
         closeModal();
         state.tab = 'pet';
         render();
-        showToast(`🎉 ${name} 가족이 된 걸 축하해요!`);
+        showToast(`🎉 ${name} 친구가 새 가족이 됐어요! (총 ${ensurePetRoster(p.id).roster.length}마리)`);
         return;
       }
       if (act === 'open-rename-pet') { openRenamePetModal(); return; }
