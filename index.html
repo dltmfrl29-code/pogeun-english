@@ -1754,29 +1754,72 @@
         return;
       }
       try {
+        if (window.__activeSR) { try { window.__activeSR.stop(); } catch (err) {} window.__activeSR = null; }
+        clearTimeout(window.__micSilenceTimer);
+        clearTimeout(window.__micWatchdog);
         const rec = new SR();
         rec.lang = state.micLang || 'en-US';
-        rec.interimResults = false;
+        rec.interimResults = true;
+        rec.continuous = false;
         rec.maxAlternatives = 1;
         window.__activeSR = rec;
         state.listening = true;
-        renderCallOnly();
-        rec.onresult = (e) => {
-          const text = e.results?.[0]?.[0]?.transcript || '';
+        state.liveTranscript = '';
+        let latestText = '';
+        let submitted = false;
+        const finishNow = (txt) => {
+          if (submitted) return;
+          submitted = true;
+          clearTimeout(window.__micSilenceTimer);
+          clearTimeout(window.__micWatchdog);
+          try { rec.stop(); } catch (err) {}
           window.__activeSR = null;
-          window.__micRetries = 0;
           state.listening = false;
-          renderCallOnly();
-          if (text) onText(text);
+          state.liveTranscript = '';
+          window.__micRetries = 0;
+          render();
+          if (txt) onText(txt);
+        };
+        render();
+        // 8초간 아무 소리 없으면 자동 해제 (안드로이드 멈춤 방지!)
+        window.__micWatchdog = setTimeout(() => {
+          if (!submitted && !latestText) {
+            try { rec.stop(); } catch (err) {}
+            window.__activeSR = null;
+            state.listening = false;
+            state.liveTranscript = '';
+            render();
+            showToast('소리가 잘 안 들렸어요. 🎤 버튼 눌러 다시 말해 보세요!');
+          }
+        }, 8000);
+        rec.onresult = (e) => {
+          let buf = '';
+          for (let i = 0; i < e.results.length; i++) {
+            buf += (e.results[i][0]?.transcript || '');
+          }
+          latestText = buf.trim();
+          state.liveTranscript = latestText;
+          render();
+          const lastIsFinal = e.results[e.results.length - 1]?.isFinal;
+          clearTimeout(window.__micSilenceTimer);
+          if (lastIsFinal && latestText) {
+            finishNow(latestText);
+          } else if (latestText) {
+            window.__micSilenceTimer = setTimeout(() => finishNow(latestText), 1800);
+          }
         };
         rec.onerror = (ev) => {
+          if (submitted) return;
+          clearTimeout(window.__micSilenceTimer);
+          clearTimeout(window.__micWatchdog);
           window.__activeSR = null;
           state.listening = false;
-          renderCallOnly();
-          // 불통 방지: 못 알아들어도 통화 중이면 선생님이 다정하게 다시 물어보며 연결 유지!
+          state.liveTranscript = '';
+          render();
+          if (latestText) { finishNow(latestText); return; }
           if (state.callSession && state.callSession.phase === 'connected' && (ev.error === 'no-speech' || ev.error === 'nomatch')) {
             window.__micRetries = (window.__micRetries || 0) + 1;
-            if (window.__micRetries <= 2) {
+            if (window.__micRetries <= 1) {
               speakEn("Sorry, I didn't quite catch that! Could you say it one more time?", () => {
                 if (state.callSession && state.callSession.phase === 'connected') startMic(onText);
               });
@@ -1786,13 +1829,19 @@
           showToast('잘 못 들었어요! 🎤 버튼을 다시 눌러 말해 주세요 😊');
         };
         rec.onend = () => {
+          if (submitted) return;
+          clearTimeout(window.__micSilenceTimer);
+          clearTimeout(window.__micWatchdog);
           window.__activeSR = null;
           state.listening = false;
-          renderCallOnly();
+          state.liveTranscript = '';
+          if (latestText) { finishNow(latestText); return; }
+          render();
         };
         rec.start();
       } catch (e) {
         state.listening = false;
+        state.liveTranscript = '';
       }
     }
 
@@ -2209,9 +2258,10 @@
             <div class="wave-bars ${state.speaking ? 'active' : (state.listening ? 'listen' : '')}">
               <span></span><span></span><span></span><span></span><span></span>
             </div>
-            <div style="font-size:12.5px;font-weight:700;color:#6e5951;margin:8px 0 10px;">
-              ${state.speaking ? '🔊 Listening to Owl Teacher...' : (state.listening ? '🎤 Listening to you...' : 'Tap the mic and speak naturally!')}
+            <div style="font-size:12.5px;font-weight:700;color:#6e5951;margin:8px 0 6px;">
+              ${state.speaking ? '🔊 Listening to Owl Teacher...' : (state.aiThinking ? '🤔 선생님이 답변 준비 중...' : (state.listening ? `🎤 ${state.micLang === 'ko-KR' ? '한국어로 편하게 말해 보세요!' : 'Listening to you...'}` : 'Tap the mic and speak naturally!'))}
             </div>
+            ${state.liveTranscript ? `<div style="font-size:12px;color:#2b7a68;background:rgba(255,255,255,0.82);padding:4px 12px;border-radius:999px;margin-bottom:6px;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">“${escapeHtml(state.liveTranscript)}”</div>` : ''}
 
             ${state.showCallSub && cur ? `
               <div class="phone-caption-pill">
@@ -2225,30 +2275,30 @@
             ` : '')}
           </div>
 
-          <div class="phone-controls" style="gap:12px;">
+          <div class="phone-controls" style="gap:8px;justify-content:space-between;padding:0 2px;">
             <div>
-              <button type="button" class="call-circle-btn sub" data-act="toggle-call-sub" title="영어 자막">CC</button>
-              <div class="call-btn-label">${state.showCallSub ? '자막 끄기' : '자막'}</div>
+              <button type="button" class="call-circle-btn sub" style="width:46px;height:46px;font-size:13px;" data-act="toggle-call-sub" title="영어 자막">CC</button>
+              <div class="call-btn-label" style="white-space:nowrap;">${state.showCallSub ? '자막 끄기' : '자막'}</div>
             </div>
             <div>
-              <button type="button" class="call-circle-btn sub" style="font-size:16px;" data-act="buy-call-hint" title="한국어 힌트 5P">💡</button>
-              <div class="call-btn-label">힌트(-5P)</div>
+              <button type="button" class="call-circle-btn sub" style="width:46px;height:46px;font-size:16px;" data-act="buy-call-hint" title="한국어 힌트 5P">💡</button>
+              <div class="call-btn-label" style="white-space:nowrap;">힌트-5P</div>
             </div>
             <div>
-              <button type="button" class="call-circle-btn sub" data-act="replay-tutor" title="다시 듣기">🔊</button>
-              <div class="call-btn-label">다시 듣기</div>
+              <button type="button" class="call-circle-btn sub" style="width:46px;height:46px;font-size:16px;" data-act="replay-tutor" title="다시 듣기">🔊</button>
+              <div class="call-btn-label" style="white-space:nowrap;">다시듣기</div>
             </div>
             <div>
               <button type="button" class="call-circle-btn sub" style="width:46px;height:46px;font-size:12px;font-weight:800;" data-act="toggle-mic-lang" title="마이크 언어 전환">${state.micLang === 'ko-KR' ? '한' : 'EN'}</button>
-              <div class="call-btn-label">${state.micLang === 'ko-KR' ? '한국어 인식' : '영어 인식'}</div>
+              <div class="call-btn-label" style="white-space:nowrap;">${state.micLang === 'ko-KR' ? '한국어' : '영어'}</div>
             </div>
             <div>
-              <button type="button" id="call-mic-btn" class="call-circle-btn" style="background:${state.listening ? 'linear-gradient(135deg,#ff5a52,#e0352d)' : 'rgba(255,255,255,0.96)'};color:${state.listening ? '#fff' : '#5b463e'};border:${state.listening ? 'none' : '1.5px solid #e6d5c9'};box-shadow:${state.listening ? '0 0 0 8px rgba(224,53,45,0.22)' : '0 4px 12px rgba(0,0,0,0.08)'};" data-act="tap-mic">🎤</button>
-              <div class="call-btn-label" id="call-mic-label" style="color:${state.listening ? '#d13a32' : '#6b554c'};">${state.listening ? '마이크 ON' : '마이크 OFF'}</div>
+              <button type="button" id="call-mic-btn" class="call-circle-btn" style="width:58px;height:58px;font-size:22px;background:${state.listening ? 'linear-gradient(135deg,#ff5a52,#e0352d)' : 'rgba(255,255,255,0.96)'};color:${state.listening ? '#fff' : '#5b463e'};border:${state.listening ? 'none' : '1.5px solid #e6d5c9'};box-shadow:${state.listening ? '0 0 0 7px rgba(224,53,45,0.22)' : '0 4px 12px rgba(0,0,0,0.08)'};" data-act="tap-mic">🎤</button>
+              <div class="call-btn-label" id="call-mic-label" style="white-space:nowrap;color:${state.listening ? '#d13a32' : '#6b554c'};">${state.listening ? 'ON' : 'OFF'}</div>
             </div>
             <div>
-              <button type="button" class="call-circle-btn hangup" style="width:54px;height:54px;font-size:20px;" data-act="end-call">✕</button>
-              <div class="call-btn-label">종료</div>
+              <button type="button" class="call-circle-btn hangup" style="width:46px;height:46px;font-size:18px;" data-act="end-call">✕</button>
+              <div class="call-btn-label" style="white-space:nowrap;">종료</div>
             </div>
           </div>
         </div>
@@ -2652,10 +2702,12 @@
         const turnNum = s.step + 1;
         const turnReward = turnNum >= 11 ? 3 : 1;
         s.step += 1;
+        state.aiThinking = true;
         render();
         try {
           const judgePrompt = `${agePrompt(me())}\nIMPORTANT: Respond ONLY in valid JSON (no markdown fences) with these exact keys: {"reply":"your natural spoken response to keep the call going","fit":true or false,"tier":"short Korean badge","better":"optional natural English phrasing","tip":"short Korean tip"}.\nSTRICT rule for "fit":\n- false if off-topic, just filler ("hmm"/"um"), random noise, or pure Korean saying "I don't know" without trying.\n- true if the learner's reply fits the conversation situation (even simple English!).\nIf the learner says in Korean that they don't know or asks what to say, respond warmly in Korean + easy English inside "reply" so the conversation NEVER gets stuck.`;
           const raw = await callGemini(judgePrompt, s.aiContents);
+          state.aiThinking = false;
           let aiText = '';
           let fit = false;
           let tier = '😅 다시 도전';
@@ -2697,6 +2749,7 @@
             }
           });
         } catch (e) {
+          state.aiThinking = false;
           // AI가 잠깐 지연·오류나도 통화가 절대 불통이 되지 않도록 자연스럽게 이어 가기!
           const fallback = "Sorry, I missed that for a second! Could you tell me again?";
           s.curEn = fallback;
