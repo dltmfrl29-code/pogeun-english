@@ -1664,45 +1664,126 @@
       return null;
     }
 
+    const PET_LIFESPAN = {
+      puppy: 13,
+      kitten: 15,
+      bunny: 9,
+      duck: 10,
+      bear: 20,
+      squirrel: 6,
+    };
+
+    function getPetAgeYears(pet) {
+      if (!pet || !pet.adoptedAt) return 0;
+      const days = Math.max(0, Math.floor((Date.now() - new Date(pet.adoptedAt + 'T00:00:00').getTime()) / 86400000));
+      return Math.floor(days / 30); // 한 달(30일) = +1살!
+    }
+
+    function getPetGrowthStage(pet) {
+      const age = getPetAgeYears(pet);
+      if (age < 1) return { key: 'baby', label: '새끼', badge: '🐣 아기', scale: 0.84, glow: '' };
+      if (age < 3) return { key: 'teen', label: '성장기', badge: '🌱 성장기', scale: 0.96, glow: '' };
+      return { key: 'adult', label: '성장끝', badge: '👑 성체', scale: 1.08, glow: 'filter:drop-shadow(0 0 8px rgba(255,214,120,0.65));' };
+    }
+
+    function farewellLineFor(pet) {
+      return `함께 영어 공부하며 보낸 ${getPetAgeYears(pet)}살의 시간, 정말 행복했어! 무지개별에서도 너를 꼭 응원할게. 사랑해, 고마워! 🌈💕`;
+    }
+
     function applyDailyDecay() {
       const p = me();
-      const pet = myPet();
-      if (!p || !pet) return;
+      if (!p) return;
+      const box = ensurePetRoster(p.id);
+      if (!box || !box.roster.length) return;
       const today = todayStr();
       const now = Date.now();
-      if (pet.clean === undefined) pet.clean = 85;
-      if (pet.health === undefined) pet.health = 90;
-      if (pet.poops === undefined) pet.poops = 0;
-      if (!pet.lastSeenAt) {
-        pet.lastSeenAt = now;
-        pet.lastCareDate = today;
+      let changed = false;
+      const departedNow = [];
+      const alive = [];
+
+      box.roster.forEach((pet) => {
+        if (pet.clean === undefined) pet.clean = 85;
+        if (pet.health === undefined) pet.health = 90;
+        if (pet.poops === undefined) pet.poops = 0;
+
+        // 평균 수명 도달 시 무지개별로 떠나기!
+        const age = getPetAgeYears(pet);
+        const maxAge = PET_LIFESPAN[pet.type] || 12;
+        if (age >= maxAge) {
+          departedNow.push({
+            type: pet.type,
+            name: pet.name,
+            ageYears: age,
+            maxAge,
+            adoptedAt: pet.adoptedAt || today,
+            leftAt: today,
+            farewell: farewellLineFor(pet),
+          });
+          changed = true;
+          return;
+        }
+
+        if (!pet.lastSeenAt) {
+          pet.lastSeenAt = now;
+          pet.lastCareDate = today;
+          changed = true;
+        } else {
+          const elapsedHrs = Math.max(0, (now - pet.lastSeenAt) / 3600000);
+          if (elapsedHrs >= 0.25) {
+            if (elapsedHrs >= 72) {
+              pet.hunger = 0;
+              pet.happy = 0;
+              pet.love = 0;
+              pet.clean = 0;
+              pet.health = 0;
+              pet.poops = 3;
+            } else {
+              const dropRate = (100 / 72) * elapsedHrs;
+              pet.hunger = Math.max(0, Math.round((pet.hunger ?? 70) - dropRate * 1.1));
+              pet.happy = Math.max(0, Math.round((pet.happy ?? 75) - dropRate));
+              pet.love = Math.max(0, Math.round((pet.love ?? 50) - dropRate));
+              pet.clean = Math.max(0, Math.round((pet.clean ?? 85) - dropRate * 0.95));
+              pet.health = Math.max(0, Math.round((pet.health ?? 90) - dropRate * 0.85));
+              if (elapsedHrs >= 24) pet.poops = Math.min(3, (pet.poops || 0) + Math.floor(elapsedHrs / 24));
+            }
+            pet.lastSeenAt = now;
+            pet.lastCareDate = today;
+            changed = true;
+          }
+        }
+        alive.push(pet);
+      });
+
+      if (departedNow.length) {
+        p.rainbowAlbum = Array.isArray(p.rainbowAlbum) ? p.rainbowAlbum : [];
+        departedNow.forEach(d => p.rainbowAlbum.unshift(d));
+        box.roster = alive;
+        box.activeIdx = 0;
+        saveCloud(KEYS.profiles, state.profiles);
         saveCloud(KEYS.pets, state.pets);
+        const first = departedNow[0];
+        const sp = PET_CATALOG.find(x => x.id === first.type) || PET_CATALOG[0];
+        const root = document.getElementById('modal-root');
+        if (root) {
+          root.innerHTML = `
+            <div class="modal-backdrop" data-act="close-modal">
+              <div class="modal" onclick="event.stopPropagation()" style="text-align:center;">
+                <div style="font-size:28px;">🌈</div>
+                <h3 style="margin:4px 0 8px;">${escapeHtml(first.name)}가 무지개별로 떠났어요</h3>
+                <img src="${sp.img}" style="width:96px;height:96px;object-fit:contain;margin:4px auto;display:block;filter:drop-shadow(0 0 10px rgba(255,220,160,0.8));" />
+                <div style="font-size:12px;color:var(--ink-muted);margin-bottom:8px;">함께한 시간: ${first.ageYears}살 (${escapeHtml(first.adoptedAt)} ~ ${escapeHtml(first.leftAt)})</div>
+                <div style="background:#fffaf2;border:1px solid #f2dcc0;border-radius:14px;padding:12px;font-size:13.5px;line-height:1.55;color:#4a3933;">"${escapeHtml(first.farewell)}"</div>
+                <button type="button" class="btn btn-primary btn-block" style="margin-top:12px;" data-act="close-modal">추억 앨범에 간직하기 💕</button>
+              </div>
+            </div>
+          `;
+        }
         return;
       }
-      const elapsedHrs = Math.max(0, (now - pet.lastSeenAt) / 3600000);
-      if (elapsedHrs < 0.25) return; // 15분 미만이면 유지
 
-      // 3일(72시간) 미접속 시 모든 수치 0! 그 사이엔 시간 비례로 조금씩 하락!
-      if (elapsedHrs >= 72) {
-        pet.hunger = 0;
-        pet.happy = 0;
-        pet.love = 0;
-        pet.clean = 0;
-        pet.health = 0;
-        pet.poops = 3;
-      } else {
-        const dropRate = (100 / 72) * elapsedHrs; // 시간당 약 1.39 하락 (밥 안 주면 배부름도 하락!)
-        pet.hunger = Math.max(0, Math.round((pet.hunger ?? 70) - dropRate * 1.1));
-        pet.happy = Math.max(0, Math.round((pet.happy ?? 75) - dropRate));
-        pet.love = Math.max(0, Math.round((pet.love ?? 50) - dropRate));
-        pet.clean = Math.max(0, Math.round((pet.clean ?? 85) - dropRate * 0.95));
-        pet.health = Math.max(0, Math.round((pet.health ?? 90) - dropRate * 0.85));
-        if (elapsedHrs >= 24) pet.poops = Math.min(3, (pet.poops || 0) + Math.floor(elapsedHrs / 24));
-      }
-      pet.lastSeenAt = now;
-      pet.lastCareDate = today;
-      saveCloud(KEYS.pets, state.pets);
-      const reason = getPetMoodReason(pet, p);
+      if (changed) saveCloud(KEYS.pets, state.pets);
+      const activePet = box.roster[box.activeIdx];
+      const reason = activePet ? getPetMoodReason(activePet, p) : null;
       if (reason) {
         state.petPose = 'sad';
         state.petSpeech = reason;
@@ -2148,6 +2229,50 @@
       showToast(`🎯 퀘스트 완료! +5P (${q.label})`, 4000);
     }
 
+    function renderRainbowAlbumCard(p) {
+      const album = Array.isArray(p.rainbowAlbum) ? p.rainbowAlbum : [];
+      const curList = myPetList();
+      if (!album.length && !curList.length) return '';
+      return `
+        <div class="card" style="background:linear-gradient(135deg,#fff8fb,#f3f7ff);border:1.5px solid #eadff2;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div class="card-title" style="margin:0;">🌈 추억 앨범</div>
+            <span class="badge butter">총 ${curList.length + album.length}마리</span>
+          </div>
+          ${curList.map(pt => {
+            const sp = PET_CATALOG.find(x => x.id === pt.type) || PET_CATALOG[0];
+            const age = getPetAgeYears(pt);
+            const st = getPetGrowthStage(pt);
+            const maxAge = PET_LIFESPAN[pt.type] || 12;
+            return `
+              <div style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #efe3d6;border-radius:12px;padding:8px 10px;margin-bottom:6px;">
+                <img src="${sp.img}" style="width:42px;height:42px;object-fit:contain;" />
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:13px;font-weight:800;color:#4a3933;">${escapeHtml(pt.name)} <span class="badge mint" style="font-size:10px;padding:1px 6px;">${st.badge}</span></div>
+                  <div style="font-size:11.5px;color:var(--ink-muted);">${age}살 / 평균 수명 ${maxAge}살 · ${escapeHtml(pt.adoptedAt || todayStr())} 입양</div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+          ${album.map(d => {
+            const sp = PET_CATALOG.find(x => x.id === d.type) || PET_CATALOG[0];
+            return `
+              <div style="background:#fffaf5;border:1.5px solid #f0d7e8;border-radius:14px;padding:10px 12px;margin-bottom:6px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <img src="${sp.img}" style="width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 0 6px rgba(255,210,150,0.65));" />
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-size:13px;font-weight:800;color:#6c4f7a;">🌈 ${escapeHtml(d.name)} · 무지개별</div>
+                    <div style="font-size:11px;color:var(--ink-muted);">${d.ageYears}살 (${escapeHtml(d.adoptedAt)} ~ ${escapeHtml(d.leftAt)})</div>
+                  </div>
+                </div>
+                <div style="font-size:12px;color:#5a434c;margin-top:6px;line-height:1.45;background:#fff;border-radius:10px;padding:7px 9px;">"${escapeHtml(d.farewell)}"</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
     function renderAttendanceAndQuestsCard(p) {
       const today = todayStr();
       const attendDates = Array.isArray(p.attendDates) ? p.attendDates : [];
@@ -2256,7 +2381,7 @@
         <div class="meadow-stage" data-act="pet-tap">
           <div class="meadow-nameplate">
             <span>${escapeHtml(pet.name)}</span>
-            <span class="badge butter" style="padding:2px 7px;">Lv.${lv.lv}</span>
+            <span class="badge butter" style="padding:2px 7px;">${getPetGrowthStage(pet).badge} · ${getPetAgeYears(pet)}살</span>
           </div>
           <div class="meadow-speech">${escapeHtml(curSpeech)}</div>
           ${hasHouse ? `<img class="meadow-house" src="item-house.png" alt="아기 집" />` : ''}
@@ -2266,8 +2391,8 @@
           <div class="meadow-pet-wrap" id="meadow-pet-wrap" style="left:${state.petX}%;">
             ${state.heartKey ? `<div class="heart-burst" key="${state.heartKey}">💖</div>` : ''}
             <div class="meadow-mood-icon" id="meadow-mood-el">${upsetMsg ? '💧' : state.petMood}</div>
-            <div class="meadow-pet-flip ${state.petDir === 'right' ? 'face-right' : ''}" id="meadow-pet-flip">
-              <img class="meadow-pet ${state.petWalking ? 'walking' : ''}" id="meadow-pet-img" src="${(spec.poses && spec.poses[curPose]) ? spec.poses[curPose] : spec.img}" alt="${escapeHtml(pet.name)}" />
+            <div class="meadow-pet-flip ${state.petDir === 'right' ? 'face-right' : ''}" id="meadow-pet-flip" style="transform:scale(${getPetGrowthStage(pet).scale}) ${state.petDir === 'right' ? 'scaleX(-1)' : ''};">
+              <img class="meadow-pet ${state.petWalking ? 'walking' : ''}" id="meadow-pet-img" style="${getPetGrowthStage(pet).glow}" src="${(spec.poses && spec.poses[curPose]) ? spec.poses[curPose] : spec.img}" alt="${escapeHtml(pet.name)}" />
             </div>
             <div class="meadow-shadow"></div>
           </div>
@@ -2327,6 +2452,7 @@
           </div>
         </div>
         ${renderAttendanceAndQuestsCard(p)}
+        ${renderRainbowAlbumCard(p)}
       `;
     }
 
