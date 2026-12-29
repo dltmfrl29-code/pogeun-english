@@ -630,23 +630,24 @@
       background: rgba(255, 252, 247, 0.96);
       border-top: 1.5px solid var(--line);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(6, 1fr);
+      padding: 8px 3px calc(8px + env(safe-area-inset-bottom));
       z-index: 40;
       backdrop-filter: blur(10px);
     }
     .nav-btn {
       border: none;
       background: none;
-      padding: 6px 2px;
+      padding: 6px 1px;
       border-radius: 14px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 2px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
+      white-space: nowrap;
       color: var(--ink-muted);
     }
     .nav-btn .ico { font-size: 20px; }
@@ -2769,26 +2770,55 @@
       `;
     }
 
-    function renderVocabQuizBanner(p, allList) {
+    function renderWordsTab() {
+      const p = me();
+      const allList = myVocab().filter(v => v && v.word);
       const today = todayStr();
       const claimedToday = p.lastVocabQuizClaimDate === today;
       return `
-        <div class="card" style="background:linear-gradient(135deg,#fff6e8,#eef6ff);border:1.5px solid #e8d5c2;margin-bottom:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+        <div class="card" style="background:linear-gradient(135deg,#fff7eb,#edf5ff);border:1.5px solid #e6d6c3;padding:16px 15px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
             <div>
-              <h2 class="card-title" style="margin:0;font-size:15.5px;">📚 학습 단어장 · 시험 (${allList.length}개)</h2>
-              <div style="font-size:11.5px;color:var(--ink-soft);margin-top:2px;">영어로 들려주면 <strong>한글 뜻</strong> 말하기! <strong>80점 이상 +50P</strong>${claimedToday ? ' · 오늘 보상 받음 ✓' : ''}</div>
+              <h2 class="card-title" style="margin:0;font-size:18px;letter-spacing:-0.3px;">📚 학습 단어장</h2>
+              <div style="font-size:12.5px;color:var(--ink-soft);margin-top:3px;">복습 등록 단어 자동 연동 · <strong>총 ${allList.length}개</strong></div>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" style="white-space:nowrap;" data-act="start-vocab-quiz">🎯 시험 보기</button>
+            <span class="badge ${claimedToday ? 'mint' : 'butter'}" style="font-size:11.5px;white-space:nowrap;">${claimedToday ? '오늘 +50P 완료 ✓' : '80점+ +50P'}</span>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-            <input id="wb-word-input" type="text" placeholder="영단어 (예: delicious)" style="flex:1;min-width:110px;padding:7px 10px;border-radius:10px;border:1px solid #e2d1c3;font-size:12.5px;background:#fff;" />
-            <input id="wb-meaning-input" type="text" placeholder="한글 뜻 (예: 맛있는)" style="flex:1;min-width:100px;padding:7px 10px;border-radius:10px;border:1px solid #e2d1c3;font-size:12.5px;background:#fff;" />
-            <button type="button" class="btn btn-mint btn-sm" style="white-space:nowrap;" data-act="add-wb-word">+ 추가</button>
-          </div>
-          ${allList.length < 3 ? `<button type="button" class="btn btn-soft btn-sm" style="margin-top:8px;width:100%;font-size:12px;" data-act="seed-wb-words">✨ 기본 일상 단어 5개 단어장에 채우기</button>` : ''}
+          <button type="button" class="btn btn-primary btn-block" style="font-size:15.5px;padding:13px 14px;font-weight:800;" data-act="start-vocab-quiz">🎧 듣고 말하기 시험 시작</button>
+          <div style="text-align:center;font-size:11.5px;color:var(--ink-muted);margin-top:6px;">영어를 <strong>듣고</strong> 한글 뜻을 <strong>말로</strong> 답하는 시험이에요</div>
         </div>
+
+        <div class="card" style="padding:12px 14px;">
+          <div style="font-size:12.5px;font-weight:700;color:#5a463d;margin-bottom:7px;">➕ 단어장에 직접 추가</div>
+          <div style="display:flex;gap:6px;">
+            <input id="wb-word-input" type="text" placeholder="영단어 (예: smile)" style="flex:1;min-width:0;padding:9px 10px;border-radius:11px;border:1px solid #e2d1c3;font-size:13.5px;background:#fff;" />
+            <input id="wb-meaning-input" type="text" placeholder="한글 뜻 (예: 미소)" style="flex:1;min-width:0;padding:9px 10px;border-radius:11px;border:1px solid #e2d1c3;font-size:13.5px;background:#fff;" />
+            <button type="button" class="btn btn-mint btn-sm" style="white-space:nowrap;padding:0 12px;" data-act="add-wb-word">추가</button>
+          </div>
+          ${allList.length < 3 ? `<button type="button" class="btn btn-soft btn-sm" style="margin-top:8px;width:100%;font-size:12.5px;" data-act="seed-wb-words">✨ 기본 일상 단어 5개 불러오기</button>` : ''}
+        </div>
+
+        ${allList.length ? allList.map(v => `
+          <div class="card" style="padding:14px 15px;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:20px;font-weight:800;color:#3c2d27;letter-spacing:-0.2px;line-height:1.25;">${escapeHtml(v.word)}</div>
+              <div style="font-size:14.5px;font-weight:600;color:#5b4a42;margin-top:4px;">${escapeHtml(v.meaning || '')}</div>
+              <div style="font-size:11.5px;color:var(--ink-muted);margin-top:4px;">${escapeHtml(v.pron || '')}${v.savedDate ? ` · ${escapeHtml(v.savedDate)}` : ''}</div>
+            </div>
+            <button type="button" class="btn btn-mint btn-sm" style="white-space:nowrap;padding:10px 13px;font-size:13px;border-radius:14px;flex-shrink:0;" data-act="speak-word" data-text="${escapeHtml(v.word)}">🔊 듣기</button>
+          </div>
+        `).join('') : `
+          <div class="card" style="text-align:center;padding:28px 18px;">
+            <div style="font-size:40px;margin-bottom:8px;">📖</div>
+            <div style="font-size:15px;font-weight:800;color:#4a3933;">아직 등록된 단어가 없어요</div>
+            <div style="font-size:12.5px;color:var(--ink-soft);margin-top:6px;">전화영어 복습에 단어가 쌓이면 여기에 자동으로 모여요!</div>
+          </div>
+        `}
       `;
+    }
+
+    function renderVocabQuizBanner(p, allList) {
+      return '';
     }
 
     function normalizeKoAns(s) {
@@ -2841,22 +2871,25 @@
       const cur = q.items[q.idx];
       root.innerHTML = `
         <div class="modal-backdrop" data-act="close-vocab-quiz">
-          <div class="modal" onclick="event.stopPropagation()" style="text-align:center;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <span class="badge butter">문제 ${q.idx + 1} / ${q.items.length}</span>
-              <span style="font-size:12px;color:var(--ink-soft);">80점+ 보너스 +50P</span>
+          <div class="modal" onclick="event.stopPropagation()" style="text-align:center;padding:22px 18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <span class="badge butter" style="font-size:13px;padding:5px 10px;">문제 ${q.idx + 1} / ${q.items.length}</span>
+              <span style="font-size:12px;font-weight:700;color:#7a6054;">80점 이상 +50P</span>
             </div>
-            <div style="padding:18px 12px;border-radius:16px;background:#fffaf2;border:1.5px solid #f0dfc8;margin-bottom:12px;">
-              <div style="font-size:13px;color:var(--ink-soft);margin-bottom:8px;">영어를 듣고 <strong>한글 뜻</strong>을 말해 보세요!</div>
-              <button type="button" class="btn btn-mint btn-block" data-act="vq-replay">🔊 영어 다시 듣기</button>
-              ${q.showSpell ? `<div style="margin-top:10px;font-size:20px;font-weight:800;color:#4a3933;">${escapeHtml(cur.word)}</div>` : `<button type="button" class="btn btn-soft btn-sm" style="margin-top:10px;font-size:11.5px;" data-act="vq-toggle-spell">👀 영어 철자 힌트 보기</button>`}
+            <div style="padding:22px 14px;border-radius:20px;background:linear-gradient(180deg,#fffaf1,#f5f9ff);border:1.5px solid #ebdbc8;margin-bottom:16px;">
+              <div style="font-size:15px;font-weight:700;color:#4b3a33;margin-bottom:12px;">영어를 듣고 <strong>한글 뜻</strong>을 말해 보세요</div>
+              <button type="button" class="btn btn-mint btn-block" style="font-size:16px;padding:14px;font-weight:800;" data-act="vq-replay">🔊 영어 다시 듣기</button>
+              ${q.showSpell ? `<div style="margin-top:14px;font-size:24px;font-weight:900;color:#3c2d27;letter-spacing:-0.2px;">${escapeHtml(cur.word)}</div>` : `<button type="button" class="btn btn-soft btn-sm" style="margin-top:12px;font-size:12px;" data-act="vq-toggle-spell">👀 철자 힌트 보기</button>`}
             </div>
-            <div style="display:flex;gap:6px;margin-bottom:8px;">
-              <input id="vq-answer-input" type="text" placeholder="한글 뜻 입력 (예: 사과)" style="flex:1;padding:10px 12px;border-radius:12px;border:1.5px solid #e2d1c3;font-size:14px;" />
-              <button type="button" class="btn btn-primary" style="white-space:nowrap;" data-act="vq-submit">제출</button>
-            </div>
-            <button type="button" class="btn btn-soft btn-block" style="margin-bottom:8px;" data-act="vq-mic">🎤 마이크로 한글 뜻 말하기</button>
-            <button type="button" class="btn btn-soft btn-sm" style="width:100%;font-size:12px;color:var(--ink-muted);" data-act="close-vocab-quiz">시험 나가기</button>
+            <button type="button" class="btn btn-primary btn-block" style="font-size:17px;padding:16px;font-weight:800;margin-bottom:12px;border-radius:18px;" data-act="vq-mic">🎤 한글로 말하기</button>
+            <details style="text-align:left;background:#faf6f2;border-radius:12px;padding:8px 10px;margin-bottom:10px;border:1px solid #eadfd4;">
+              <summary style="font-size:12.5px;color:#7a645a;cursor:pointer;font-weight:600;">⌨️ 마이크가 안 될 때 직접 입력</summary>
+              <div style="display:flex;gap:6px;margin-top:8px;">
+                <input id="vq-answer-input" type="text" placeholder="한글 뜻 입력" style="flex:1;padding:10px 12px;border-radius:11px;border:1px solid #e2d1c3;font-size:14px;background:#fff;" />
+                <button type="button" class="btn btn-primary btn-sm" style="white-space:nowrap;padding:0 14px;" data-act="vq-submit">제출</button>
+              </div>
+            </details>
+            <button type="button" class="btn btn-soft btn-sm" style="width:100%;font-size:12.5px;color:var(--ink-muted);" data-act="close-vocab-quiz">시험 나가기</button>
           </div>
         </div>
       `;
@@ -3069,6 +3102,7 @@
       if (state.tab === 'pet') body = renderPetTab();
       else if (state.tab === 'call') body = renderCallTab();
       else if (state.tab === 'vocab') body = renderVocabTab();
+      else if (state.tab === 'words') body = renderWordsTab();
       else if (state.tab === 'feedback') body = renderFeedbackTab();
       else if (state.tab === 'shop') body = renderShopTab();
 
@@ -3085,9 +3119,10 @@
         </header>
         ${body}
         <nav class="bottom-nav">
-          <button type="button" class="nav-btn ${state.tab === 'pet' ? 'active' : ''}" data-act="go-tab" data-tab="pet"><span class="ico">🐾</span>내 동물</button>
+          <button type="button" class="nav-btn ${state.tab === 'pet' ? 'active' : ''}" data-act="go-tab" data-tab="pet"><span class="ico">🐾</span>펫</button>
           <button type="button" class="nav-btn ${state.tab === 'call' ? 'active' : ''}" data-act="go-tab" data-tab="call"><span class="ico">📞</span>전화</button>
           <button type="button" class="nav-btn ${state.tab === 'vocab' ? 'active' : ''}" data-act="go-tab" data-tab="vocab"><span class="ico">📒</span>복습</button>
+          <button type="button" class="nav-btn ${state.tab === 'words' ? 'active' : ''}" data-act="go-tab" data-tab="words"><span class="ico">📚</span>단어</button>
           <button type="button" class="nav-btn ${state.tab === 'feedback' ? 'active' : ''}" data-act="go-tab" data-tab="feedback"><span class="ico">💬</span>피드백</button>
           <button type="button" class="nav-btn ${state.tab === 'shop' ? 'active' : ''}" data-act="go-tab" data-tab="shop"><span class="ico">🛍️</span>가게</button>
         </nav>
