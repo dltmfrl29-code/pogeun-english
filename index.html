@@ -2769,6 +2769,129 @@
       `;
     }
 
+    function renderVocabQuizBanner(p, allList) {
+      const today = todayStr();
+      const claimedToday = p.lastVocabQuizClaimDate === today;
+      return `
+        <div class="card" style="background:linear-gradient(135deg,#fff6e8,#eef6ff);border:1.5px solid #e8d5c2;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <div>
+              <h2 class="card-title" style="margin:0;font-size:15.5px;">📚 학습 단어장 · 시험 (${allList.length}개)</h2>
+              <div style="font-size:11.5px;color:var(--ink-soft);margin-top:2px;">영어로 들려주면 <strong>한글 뜻</strong> 말하기! <strong>80점 이상 +50P</strong>${claimedToday ? ' · 오늘 보상 받음 ✓' : ''}</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" style="white-space:nowrap;" data-act="start-vocab-quiz">🎯 시험 보기</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+            <input id="wb-word-input" type="text" placeholder="영단어 (예: delicious)" style="flex:1;min-width:110px;padding:7px 10px;border-radius:10px;border:1px solid #e2d1c3;font-size:12.5px;background:#fff;" />
+            <input id="wb-meaning-input" type="text" placeholder="한글 뜻 (예: 맛있는)" style="flex:1;min-width:100px;padding:7px 10px;border-radius:10px;border:1px solid #e2d1c3;font-size:12.5px;background:#fff;" />
+            <button type="button" class="btn btn-mint btn-sm" style="white-space:nowrap;" data-act="add-wb-word">+ 추가</button>
+          </div>
+          ${allList.length < 3 ? `<button type="button" class="btn btn-soft btn-sm" style="margin-top:8px;width:100%;font-size:12px;" data-act="seed-wb-words">✨ 기본 일상 단어 5개 단어장에 채우기</button>` : ''}
+        </div>
+      `;
+    }
+
+    function normalizeKoAns(s) {
+      return String(s || '').toLowerCase().replace(/[\s!?,.:;~·'"()\[\]]+/g, '');
+    }
+
+    function checkQuizMeaningMatch(userAns, targetMeaning) {
+      const u = normalizeKoAns(userAns);
+      if (!u) return false;
+      const parts = String(targetMeaning || '').split(/[\/,;()]+/).map(normalizeKoAns).filter(x => x.length >= 1);
+      if (parts.some(pt => pt === u || (u.length >= 2 && pt.includes(u)) || (pt.length >= 2 && u.includes(pt)))) return true;
+      const tAll = normalizeKoAns(targetMeaning);
+      return tAll === u || (u.length >= 2 && tAll.includes(u));
+    }
+
+    function renderVocabQuizModal() {
+      const root = document.getElementById('modal-root');
+      const q = state.vocabQuiz;
+      if (!root || !q) return;
+      if (q.done) {
+        const total = q.items.length;
+        const right = q.results.filter(r => r.ok).length;
+        const score = total ? Math.round((right / total) * 100) : 0;
+        const passed = score >= 80;
+        root.innerHTML = `
+          <div class="modal-backdrop" data-act="close-vocab-quiz">
+            <div class="modal" onclick="event.stopPropagation()" style="max-height:85vh;overflow-y:auto;">
+              <div style="text-align:center;">
+                <div style="font-size:36px;">${passed ? '🎉' : '💪'}</div>
+                <h3 style="margin:4px 0 4px;">단어 시험 결과 · ${score}점</h3>
+                <div style="font-size:13px;color:var(--ink-soft);margin-bottom:10px;">${total}문제 중 <strong>${right}개 정답</strong> · ${passed ? (q.bonusJustGiven ? '80점 돌파! <strong>+50P 지급 완료!</strong>' : '80점 통과! (오늘 보상 이미 받음)') : '80점 이상이면 +50P! 다시 도전해 보세요!'}</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+                ${q.results.map(r => `
+                  <div style="padding:8px 10px;border-radius:10px;background:${r.ok ? '#edf9f2' : '#fff2f0'};border:1px solid ${r.ok ? '#bde6cd' : '#f4c6bf'};font-size:12.5px;">
+                    <div style="font-weight:800;color:${r.ok ? '#1f7a4c' : '#b83b2a'};">${r.ok ? '✓' : '✕'} ${escapeHtml(r.word)} → ${escapeHtml(r.meaning)}</div>
+                    ${!r.ok ? `<div style="font-size:11.5px;color:#7a5a55;margin-top:2px;">내 답: ${escapeHtml(r.userAns || '(미입력)')}</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-soft" style="flex:1;" data-act="close-vocab-quiz">닫기</button>
+                <button type="button" class="btn btn-primary" style="flex:1;" data-act="start-vocab-quiz">다시 시험 보기</button>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      const cur = q.items[q.idx];
+      root.innerHTML = `
+        <div class="modal-backdrop" data-act="close-vocab-quiz">
+          <div class="modal" onclick="event.stopPropagation()" style="text-align:center;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="badge butter">문제 ${q.idx + 1} / ${q.items.length}</span>
+              <span style="font-size:12px;color:var(--ink-soft);">80점+ 보너스 +50P</span>
+            </div>
+            <div style="padding:18px 12px;border-radius:16px;background:#fffaf2;border:1.5px solid #f0dfc8;margin-bottom:12px;">
+              <div style="font-size:13px;color:var(--ink-soft);margin-bottom:8px;">영어를 듣고 <strong>한글 뜻</strong>을 말해 보세요!</div>
+              <button type="button" class="btn btn-mint btn-block" data-act="vq-replay">🔊 영어 다시 듣기</button>
+              ${q.showSpell ? `<div style="margin-top:10px;font-size:20px;font-weight:800;color:#4a3933;">${escapeHtml(cur.word)}</div>` : `<button type="button" class="btn btn-soft btn-sm" style="margin-top:10px;font-size:11.5px;" data-act="vq-toggle-spell">👀 영어 철자 힌트 보기</button>`}
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+              <input id="vq-answer-input" type="text" placeholder="한글 뜻 입력 (예: 사과)" style="flex:1;padding:10px 12px;border-radius:12px;border:1.5px solid #e2d1c3;font-size:14px;" />
+              <button type="button" class="btn btn-primary" style="white-space:nowrap;" data-act="vq-submit">제출</button>
+            </div>
+            <button type="button" class="btn btn-soft btn-block" style="margin-bottom:8px;" data-act="vq-mic">🎤 마이크로 한글 뜻 말하기</button>
+            <button type="button" class="btn btn-soft btn-sm" style="width:100%;font-size:12px;color:var(--ink-muted);" data-act="close-vocab-quiz">시험 나가기</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitVocabQuizAnswer(rawAns) {
+      const q = state.vocabQuiz;
+      if (!q || q.done) return;
+      const cur = q.items[q.idx];
+      const ans = String(rawAns || '').trim();
+      const ok = checkQuizMeaningMatch(ans, cur.meaning);
+      q.results.push({ word: cur.word, meaning: cur.meaning, userAns: ans, ok });
+      showToast(ok ? `✓ 정답! "${cur.meaning}"` : `✕ 아쉬워요! 정답: "${cur.meaning}"`, 2200);
+      if (q.idx + 1 >= q.items.length) {
+        q.done = true;
+        const right = q.results.filter(r => r.ok).length;
+        const score = Math.round((right / q.items.length) * 100);
+        const p = me();
+        const today = todayStr();
+        if (score >= 80 && p && p.lastVocabQuizClaimDate !== today) {
+          p.points += 50;
+          p.lastVocabQuizClaimDate = today;
+          q.bonusJustGiven = true;
+          saveCloud(KEYS.profiles, state.profiles);
+          showToast(`🎉 ${score}점 돌파! 보너스 +50P 지급 완료!`, 4200);
+        }
+      } else {
+        q.idx += 1;
+        q.showSpell = false;
+        setTimeout(() => { if (state.vocabQuiz && !state.vocabQuiz.done) speakEn(state.vocabQuiz.items[state.vocabQuiz.idx].word); }, 450);
+      }
+      renderVocabQuizModal();
+      render();
+    }
+
     function renderVocabTab() {
       const p = me();
       const allList = myVocab();
@@ -2807,18 +2930,21 @@
             <div style="font-size:12px;color:var(--ink-soft);">핵심: ${(h.shadowItems || []).map(x => escapeHtml(x.en)).join(' / ')}</div>
           </div>
         `).join('');
+      const quizBanner = renderVocabQuizBanner(p, allList);
       if (!list.length && !missionHtml && !pastMissionsHtml) {
         return `
+          ${quizBanner}
           ${filterBar}
           <div class="card" style="text-align:center;padding:28px 18px;">
             <div style="font-size:42px;margin-bottom:8px;">📒</div>
             <h2 class="card-title" style="justify-content:center;">${mode === 'all' ? '아직 복습 단어가 없어요' : '선택한 날짜에 복습 기록이 없어요'}</h2>
-            <p class="card-sub">전화영어 한 통만 마쳐도 모르는 단어, 유사 단어, 발음 팁이 날짜별로 쌓여요!</p>
+            <p class="card-sub">위에서 단어를 직접 추가하거나 기본 단어를 채워 바로 시험 볼 수 있어요!</p>
             <button type="button" class="btn btn-primary" data-act="go-tab" data-tab="call">📞 영어 전화 시작하기</button>
           </div>
         `;
       }
       return `
+        ${quizBanner}
         ${filterBar}
         ${missionHtml}
         ${pastMissionsHtml}
@@ -3878,6 +4004,93 @@
             render();
           }
         });
+        return;
+      }
+      if (act === 'add-wb-word') {
+        const p = me(); if (!p) return;
+        const w = (document.getElementById('wb-word-input')?.value || '').trim();
+        const m = (document.getElementById('wb-meaning-input')?.value || '').trim();
+        if (!w || !m) { showToast('영단어와 한글 뜻을 둘 다 입력해 주세요!'); return; }
+        const list = state.vocab[p.id] || [];
+        if (list.some(x => String(x.word).toLowerCase() === w.toLowerCase())) {
+          showToast('이미 단어장에 있는 단어예요!'); return;
+        }
+        list.unshift({ word: w, pron: '직접 추가', meaning: m, savedDate: todayStr(), lessonTitle: '내 단어장' });
+        state.vocab[p.id] = list;
+        saveCloud(KEYS.vocab, state.vocab);
+        showToast(`📚 "${w}" (${m}) 단어장에 추가했어요!`);
+        render();
+        return;
+      }
+      if (act === 'seed-wb-words') {
+        const p = me(); if (!p) return;
+        const starters = [
+          { word: 'apple', pron: '애플', meaning: '사과' },
+          { word: 'thank you', pron: '땡큐', meaning: '고마워요' },
+          { word: 'hungry', pron: '헝그리', meaning: '배고파요' },
+          { word: 'friend', pron: '프렌드', meaning: '친구' },
+          { word: 'morning', pron: '모닝', meaning: '아침' }
+        ];
+        const list = state.vocab[p.id] || [];
+        let added = 0;
+        starters.forEach(s => {
+          if (!list.some(x => String(x.word).toLowerCase() === s.word)) {
+            list.unshift({ ...s, savedDate: todayStr(), lessonTitle: '기본 단어' });
+            added++;
+          }
+        });
+        state.vocab[p.id] = list;
+        saveCloud(KEYS.vocab, state.vocab);
+        showToast(`✨ 기본 단어 ${added}개를 단어장에 추가했어요!`);
+        render();
+        return;
+      }
+      if (act === 'start-vocab-quiz') {
+        const all = myVocab().filter(v => v && v.word && v.meaning);
+        if (!all.length) { showToast('먼저 단어를 1개 이상 추가하거나 기본 단어를 채워 주세요! 📚'); return; }
+        const shuffled = all.slice().sort(() => Math.random() - 0.5).slice(0, 10);
+        state.vocabQuiz = { items: shuffled, idx: 0, results: [], done: false, showSpell: false, bonusJustGiven: false };
+        renderVocabQuizModal();
+        setTimeout(() => { if (state.vocabQuiz && !state.vocabQuiz.done) speakEn(state.vocabQuiz.items[0].word); }, 250);
+        return;
+      }
+      if (act === 'close-vocab-quiz') {
+        state.vocabQuiz = null;
+        closeModal();
+        return;
+      }
+      if (act === 'vq-replay') {
+        const q = state.vocabQuiz;
+        if (q && !q.done) speakEn(q.items[q.idx].word);
+        return;
+      }
+      if (act === 'vq-toggle-spell') {
+        if (state.vocabQuiz && !state.vocabQuiz.done) {
+          state.vocabQuiz.showSpell = !state.vocabQuiz.showSpell;
+          renderVocabQuizModal();
+        }
+        return;
+      }
+      if (act === 'vq-submit') {
+        submitVocabQuizAnswer(document.getElementById('vq-answer-input')?.value || '');
+        return;
+      }
+      if (act === 'vq-mic') {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { showToast('아래 입력칸에 한글 뜻을 직접 적어 주세요! ⌨️'); return; }
+        const sr = new SR();
+        sr.lang = 'ko-KR';
+        sr.interimResults = false;
+        sr.maxAlternatives = 1;
+        showToast('🎤 한글 뜻을 말해 보세요!', 3000);
+        sr.onresult = (ev) => {
+          const spoken = ev.results?.[0]?.[0]?.transcript || '';
+          const inp = document.getElementById('vq-answer-input');
+          if (inp) inp.value = spoken;
+          submitVocabQuizAnswer(spoken);
+        };
+        sr.onerror = () => showToast('잘 못 들었어요! 다시 말하거나 직접 입력해 주세요.');
+        try { sr.start(); } catch (_) { showToast('마이크를 열 수 없어요. 직접 입력해 주세요!'); }
         return;
       }
       if (act === 'rm-create-save') {
