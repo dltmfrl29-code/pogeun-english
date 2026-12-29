@@ -2414,41 +2414,61 @@
     // ─────────────────────────────────────────────
     // 6. 화면 렌더링
     // ─────────────────────────────────────────────
+    function stageFromAge(age) {
+      const n = Number(age);
+      if (!n || n <= 10) return 'starter';
+      if (n <= 13) return 'elem';
+      return 'mid';
+    }
+
     function openPinLoginModal(uid) {
       const p = state.profiles[uid];
       if (!p) return;
+      const isLegacy = ['초등 3학년', '초등 5학년', '엄마 (성인)'].includes(p.nickname);
       const hasPin = !!(p.pin && String(p.pin).length === 4);
       openModal(`
-        <h3 style="margin:0 0 6px;">${hasPin ? '🔒 비밀번호 입력' : '🔑 비밀번호 처음 설정'}</h3>
-        <div style="font-size:13px;color:var(--ink-soft);margin-bottom:12px;word-break:keep-all;">
-          <strong>${escapeHtml(p.nickname || '학습자')}</strong> 프로필에 ${hasPin ? '비밀번호(숫자 4자리)를 눌러 들어가세요.' : '사용할 숫자 4자리 비밀번호를 정해 주세요.'}
+        <h3 style="margin:0 0 6px;">${isLegacy ? '🔑 내 계정으로 전환하기' : '🔒 비밀번호 입력'}</h3>
+        <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:12px;word-break:keep-all;">
+          ${isLegacy
+            ? `기존 <strong>${escapeHtml(p.nickname)}</strong> 기록(포인트·펫·단어)을 그대로 가져와 내 <strong>닉네임·비밀번호·나이</strong>로 설정해요!`
+            : `<strong>${escapeHtml(p.nickname)}</strong> 계정에 ${hasPin ? '비밀번호(숫자 4자리)를 눌러 들어가세요.' : '사용할 비밀번호(숫자 4자리)를 설정하세요.'}`}
         </div>
-        <input id="login-pin-input" type="password" inputmode="numeric" maxlength="4" class="text-input" style="width:100%;text-align:center;font-size:24px;letter-spacing:12px;padding:12px;margin-bottom:8px;" placeholder="••••" autofocus />
+        ${isLegacy ? `
+          <label style="font-size:12px;color:var(--ink-soft);">내 닉네임</label>
+          <input id="legacy-nick-input" class="text-input" style="width:100%;margin:4px 0 10px;" placeholder="예: 민지, 하늘, 슬기" maxlength="12" />
+          <label style="font-size:12px;color:var(--ink-soft);">나이 (대화 등급 자동 조절)</label>
+          <input id="legacy-age-input" type="number" inputmode="numeric" min="4" max="99" class="text-input" style="width:100%;margin:4px 0 10px;" placeholder="예: 10, 12, 36" value="${p.age || ''}" />
+        ` : ''}
+        <label style="font-size:12px;color:var(--ink-soft);">비밀번호 (숫자 4자리)</label>
+        <input id="login-pin-input" type="password" inputmode="numeric" maxlength="4" class="text-input" style="width:100%;text-align:center;font-size:24px;letter-spacing:12px;padding:10px;margin:4px 0 6px;" placeholder="••••" autofocus />
         <div id="login-pin-err" style="font-size:12px;color:#d64545;min-height:18px;margin-bottom:8px;"></div>
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn btn-soft" style="flex:1;" data-act="close-modal">취소</button>
-          <button type="button" class="btn btn-primary" style="flex:1.2;" data-act="confirm-pin-login" data-id="${escapeHtml(uid)}">${hasPin ? '들어가기' : '설정하고 입장'}</button>
+          <button type="button" class="btn btn-primary" style="flex:1.2;" data-act="confirm-pin-login" data-id="${escapeHtml(uid)}">${isLegacy ? '설정하고 시작' : (hasPin ? '로그인' : '설정하고 시작')}</button>
         </div>
       `);
-      setTimeout(() => { document.getElementById('login-pin-input')?.focus(); }, 60);
+      setTimeout(() => { document.getElementById(isLegacy ? 'legacy-nick-input' : 'login-pin-input')?.focus(); }, 60);
     }
 
     function openCreateProfileModal() {
       const picked = state._newProfEmoji || PROFILE_EMOJIS[0];
       openModal(`
-        <h3 style="margin:0 0 8px;">✨ 새 프로필 만들기</h3>
-        <div style="font-size:12px;color:var(--ink-soft);margin-bottom:6px;">아이콘 고르기</div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+        <h3 style="margin:0 0 8px;">✨ 회원가입</h3>
+        <div style="font-size:12px;color:var(--ink-soft);margin-bottom:6px;">내 아이콘 고르기</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
           ${PROFILE_EMOJIS.map(em => `<button type="button" class="btn btn-sm ${em === picked ? 'btn-primary' : 'btn-soft'}" style="width:40px;height:40px;font-size:20px;padding:0;" data-act="pick-new-emoji" data-emoji="${em}">${em}</button>`).join('')}
         </div>
         <label style="font-size:12px;color:var(--ink-soft);">닉네임</label>
-        <input id="new-prof-nick" class="text-input" style="width:100%;margin:4px 0 12px;" placeholder="예: 민지, 하늘, 슬기" maxlength="12" />
+        <input id="new-prof-nick" class="text-input" style="width:100%;margin:4px 0 10px;" placeholder="예: 민지, 하늘, 슬기" maxlength="12" />
         <label style="font-size:12px;color:var(--ink-soft);">비밀번호 (숫자 4자리)</label>
-        <input id="new-prof-pin" type="password" inputmode="numeric" maxlength="4" class="text-input" style="width:100%;margin:4px 0 6px;text-align:center;font-size:22px;letter-spacing:10px;" placeholder="••••" />
+        <input id="new-prof-pin" type="password" inputmode="numeric" maxlength="4" class="text-input" style="width:100%;margin:4px 0 10px;text-align:center;font-size:22px;letter-spacing:10px;" placeholder="••••" />
+        <label style="font-size:12px;color:var(--ink-soft);">나이 (나이에 맞춰 대화 등급 자동 조절!)</label>
+        <input id="new-prof-age" type="number" inputmode="numeric" min="4" max="99" class="text-input" style="width:100%;margin:4px 0 4px;" placeholder="예: 10 (10세 이하 기초 · 11~13세 초급 · 14세+ 중급)" />
+        <div style="font-size:11px;color:var(--ink-muted);margin-bottom:8px;">로그인한 뒤에도 대화 등급은 언제든 바꿀 수 있어요!</div>
         <div id="new-prof-err" style="font-size:12px;color:#d64545;min-height:18px;margin-bottom:8px;"></div>
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn btn-soft" style="flex:1;" data-act="close-modal">취소</button>
-          <button type="button" class="btn btn-primary" style="flex:1.2;" data-act="confirm-create-profile">만들고 시작</button>
+          <button type="button" class="btn btn-primary" style="flex:1.2;" data-act="confirm-create-profile">가입하고 시작</button>
         </div>
       `);
     }
@@ -2459,37 +2479,50 @@
         <div class="profile-hero">
           <img src="tutor-owl.png" alt="선생님 부엉이" />
           <h1 style="margin:8px 0 4px;font-size:24px;letter-spacing:-0.4px;">포근영어 펫</h1>
-          <p class="card-sub" style="margin-bottom:8px;word-break:keep-all;">파스텔 그림동화 속 상황별 영어 회화<br/>닉네임과 비밀번호로 로그인해 시작해요!</p>
+          <p class="card-sub" style="margin-bottom:8px;word-break:keep-all;">닉네임과 비밀번호로 로그인해 시작해요!<br/>로그인 후 대화 등급을 골라 학습할 수 있어요.</p>
           <span class="badge mint">☁️ 실시간 학습·펫 클라우드 연동</span>
         </div>
-        <div class="profile-grid">
-          ${list.map((p, idx) => {
-            const pet = state.pets[p.id];
-            const petObj = pet && pet.roster ? pet.roster[pet.activeIdx || 0] : pet;
-            const em = p.emoji || PROFILE_EMOJIS[idx % PROFILE_EMOJIS.length];
-            const bgs = ['#fff3d6', '#e8f4ff', '#ffecf0', '#eef9f0', '#f3efff'];
-            const bg = p.bg || bgs[idx % bgs.length];
-            const stage = getStageMeta(p);
-            const hasPin = !!(p.pin && String(p.pin).length === 4);
-            return `
-              <button type="button" class="profile-card" data-act="select-user" data-id="${escapeHtml(p.id)}">
-                <div class="profile-avatar" style="background:${bg};">${petObj && petObj.type ? `<img src="${PET_CATALOG.find(x=>x.id===petObj.type)?.img || 'pet-puppy.png'}" style="width:48px;height:48px;object-fit:contain;" />` : em}</div>
-                <div class="profile-info">
-                  <div class="profile-name">${escapeHtml(p.nickname || '학습자')}</div>
-                  <div class="profile-meta">${hasPin ? '🔒 비밀번호로 로그인' : '🔑 눌러서 비밀번호 설정'} · ${escapeHtml(stage.label)} 단계</div>
-                  <div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;">
-                    <span class="badge butter">⭐ ${p.points || 0}P</span>
-                    ${petObj ? `<span class="badge peach">🐾 ${escapeHtml(petObj.name)}</span>` : `<span class="badge">동물 입양 전</span>`}
-                  </div>
-                </div>
-                <span style="font-size:18px;color:var(--ink-muted);">›</span>
-              </button>
-            `;
-          }).join('')}
+
+        <div class="card" style="padding:16px;margin:0 2px 12px;">
+          <div style="font-size:14px;font-weight:800;margin-bottom:10px;color:#4a3933;">🔐 로그인</div>
+          <label style="font-size:12px;color:var(--ink-soft);">닉네임</label>
+          <input id="main-login-nick" class="text-input" style="width:100%;margin:4px 0 10px;" placeholder="가입한 닉네임 입력" maxlength="12" autocomplete="username" />
+          <label style="font-size:12px;color:var(--ink-soft);">비밀번호 (숫자 4자리)</label>
+          <input id="main-login-pin" type="password" inputmode="numeric" maxlength="4" class="text-input" style="width:100%;margin:4px 0 6px;text-align:center;font-size:22px;letter-spacing:10px;" placeholder="••••" autocomplete="current-password" />
+          <div id="main-login-err" style="font-size:12px;color:#d64545;min-height:18px;margin-bottom:6px;"></div>
+          <button type="button" class="btn btn-primary btn-block" style="padding:12px;font-size:14.5px;" data-act="submit-main-login">로그인</button>
+          <button type="button" class="btn btn-mint btn-block" style="padding:12px;font-size:14px;margin-top:8px;" data-act="open-create-profile">✨ 회원가입 (닉네임 · 비밀번호 · 나이)</button>
         </div>
-        <div style="margin-top:14px;padding:0 2px 16px;">
-          <button type="button" class="btn btn-primary btn-block" style="padding:13px;font-size:14.5px;" data-act="open-create-profile">+ 새 프로필 만들기 (닉네임 · 비밀번호)</button>
-        </div>
+
+        ${list.length ? `
+          <details style="margin:6px 4px 18px;">
+            <summary style="font-size:12.5px;color:var(--ink-soft);cursor:pointer;font-weight:700;padding:6px 2px;">📦 기존 계정 불러오기 / 닉네임·비밀번호 설정 (${list.length}개)</summary>
+            <div class="profile-grid" style="margin-top:8px;">
+              ${list.map((p, idx) => {
+                const pet = state.pets[p.id];
+                const petObj = pet && pet.roster ? pet.roster[pet.activeIdx || 0] : pet;
+                const em = p.emoji || PROFILE_EMOJIS[idx % PROFILE_EMOJIS.length];
+                const bgs = ['#fff3d6', '#e8f4ff', '#ffecf0', '#eef9f0', '#f3efff'];
+                const bg = p.bg || bgs[idx % bgs.length];
+                const hasPin = !!(p.pin && String(p.pin).length === 4);
+                return `
+                  <button type="button" class="profile-card" data-act="select-user" data-id="${escapeHtml(p.id)}">
+                    <div class="profile-avatar" style="background:${bg};">${petObj && petObj.type ? `<img src="${PET_CATALOG.find(x=>x.id===petObj.type)?.img || 'pet-puppy.png'}" style="width:48px;height:48px;object-fit:contain;" />` : em}</div>
+                    <div class="profile-info">
+                      <div class="profile-name">${escapeHtml(p.nickname || '학습자')}</div>
+                      <div class="profile-meta">${hasPin ? '🔒 비밀번호로 입장' : '🔑 눌러서 닉네임·비밀번호 설정'}${p.age ? ` · ${escapeHtml(p.age)}세` : ''}</div>
+                      <div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;">
+                        <span class="badge butter">⭐ ${p.points || 0}P</span>
+                        ${petObj ? `<span class="badge peach">🐾 ${escapeHtml(petObj.name)}</span>` : `<span class="badge">동물 입양 전</span>`}
+                      </div>
+                    </div>
+                    <span style="font-size:18px;color:var(--ink-muted);">›</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </details>
+        ` : ''}
       `;
     }
 
@@ -3797,6 +3830,31 @@
       const act = el.dataset.act;
 
       if (act === 'close-modal') { closeModal(); return; }
+      if (act === 'submit-main-login') {
+        const nick = (document.getElementById('main-login-nick')?.value || '').trim();
+        const pin = (document.getElementById('main-login-pin')?.value || '').trim();
+        const err = document.getElementById('main-login-err');
+        if (!nick) { if (err) err.textContent = '닉네임을 입력해 주세요!'; return; }
+        if (!/^\d{4}$/.test(pin)) { if (err) err.textContent = '비밀번호(숫자 4자리)를 입력해 주세요!'; return; }
+        const matched = Object.values(state.profiles || {}).find(x => (x.nickname || '').trim() === nick);
+        if (!matched) { if (err) err.textContent = '없는 닉네임이에요. 아래 회원가입을 눌러 주세요!'; return; }
+        if (matched.pin && String(matched.pin).length === 4 && String(matched.pin) !== pin) {
+          if (err) err.textContent = '비밀번호가 맞지 않아요. 다시 확인해 주세요!';
+          return;
+        }
+        if (!matched.pin) {
+          matched.pin = pin;
+          saveCloud(KEYS.profiles, state.profiles);
+        }
+        state.activeUserId = matched.id;
+        localStorage.setItem('ep_active_user', matched.id);
+        state.callSession = null;
+        state.tab = 'pet';
+        applyDailyDecay();
+        render();
+        showToast(`${matched.nickname}님, 반가워요! ✨`, 2500);
+        return;
+      }
       if (act === 'select-user') {
         openPinLoginModal(el.dataset.id);
         return;
@@ -3804,21 +3862,32 @@
       if (act === 'confirm-pin-login') {
         const uid = el.dataset.id;
         const p = state.profiles[uid];
+        const isLegacy = p && ['초등 3학년', '초등 5학년', '엄마 (성인)'].includes(p.nickname);
         const pin = (document.getElementById('login-pin-input')?.value || '').trim();
         const err = document.getElementById('login-pin-err');
-        if (!/^\d{4}$/.test(pin)) {
-          if (err) err.textContent = '숫자 4자리를 입력해 주세요!';
-          return;
-        }
-        if (p && p.pin && String(p.pin).length === 4) {
-          if (String(p.pin) !== pin) {
-            if (err) err.textContent = '비밀번호가 맞지 않아요. 다시 눌러 주세요!';
-            return;
-          }
-        } else if (p) {
+        if (isLegacy) {
+          const newNick = (document.getElementById('legacy-nick-input')?.value || '').trim();
+          const ageVal = Number(document.getElementById('legacy-age-input')?.value || 0);
+          if (!newNick) { if (err) err.textContent = '사용할 닉네임을 입력해 주세요!'; return; }
+          if (!/^\d{4}$/.test(pin)) { if (err) err.textContent = '비밀번호는 숫자 4자리로 입력해 주세요!'; return; }
+          if (ageVal < 4 || ageVal > 99) { if (err) err.textContent = '나이를 입력해 주세요! (4~99)'; return; }
+          const dup = Object.values(state.profiles || {}).find(x => x.id !== uid && (x.nickname || '').trim() === newNick);
+          if (dup) { if (err) err.textContent = '이미 쓰고 있는 닉네임이에요!'; return; }
+          p.nickname = newNick;
           p.pin = pin;
+          p.age = ageVal;
+          p.freeDiff = stageFromAge(ageVal);
           saveCloud(KEYS.profiles, state.profiles);
-          showToast('비밀번호를 설정했어요! 🔒', 2600);
+          showToast(`${newNick}님 계정으로 설정했어요! (${ageVal}세 맞춤) ✨`, 2800);
+        } else {
+          if (!/^\d{4}$/.test(pin)) { if (err) err.textContent = '숫자 4자리를 입력해 주세요!'; return; }
+          if (p && p.pin && String(p.pin).length === 4) {
+            if (String(p.pin) !== pin) { if (err) err.textContent = '비밀번호가 맞지 않아요. 다시 눌러 주세요!'; return; }
+          } else if (p) {
+            p.pin = pin;
+            saveCloud(KEYS.profiles, state.profiles);
+            showToast('비밀번호를 설정했어요! 🔒', 2600);
+          }
         }
         closeModal();
         state.activeUserId = uid;
@@ -3842,14 +3911,20 @@
       if (act === 'confirm-create-profile') {
         const nick = (document.getElementById('new-prof-nick')?.value || '').trim();
         const pin = (document.getElementById('new-prof-pin')?.value || '').trim();
+        const ageVal = Number(document.getElementById('new-prof-age')?.value || 0);
         const err = document.getElementById('new-prof-err');
         if (!nick) { if (err) err.textContent = '닉네임을 입력해 주세요!'; return; }
+        const dup = Object.values(state.profiles || {}).find(x => (x.nickname || '').trim() === nick);
+        if (dup) { if (err) err.textContent = '이미 쓰고 있는 닉네임이에요! 다른 닉네임으로 해 주세요.'; return; }
         if (!/^\d{4}$/.test(pin)) { if (err) err.textContent = '비밀번호는 숫자 4자리로 입력해 주세요!'; return; }
+        if (ageVal < 4 || ageVal > 99) { if (err) err.textContent = '나이를 입력해 주세요! (4~99)'; return; }
         const newId = 'u_' + Date.now().toString(36);
         const emoji = state._newProfEmoji || '🐥';
+        const autoStage = stageFromAge(ageVal);
+        const autoLabel = autoStage === 'starter' ? '기초' : (autoStage === 'elem' ? '초급' : '중급');
         state.profiles[newId] = {
-          id: newId, nickname: nick, emoji, pin,
-          freeDiff: 'elem', level: 'Lv.1 입문',
+          id: newId, nickname: nick, emoji, pin, age: ageVal,
+          freeDiff: autoStage, level: `Lv.1 ${autoLabel}`,
           points: 45, streak: 1, lastStudyDate: '',
           totalCalls: 0, totalTurns: 0, diagDone: false,
         };
@@ -3868,7 +3943,7 @@
         state.callSession = null;
         state.tab = 'pet';
         render();
-        showToast(`${nick}님, 환영해요! 펫을 입양해 보세요 ✨`, 3000);
+        showToast(`${nick}님 환영해요! (${ageVal}세 → ${autoLabel} 단계 자동 설정) ✨`, 3200);
         return;
       }
       if (act === 'switch-user') {
