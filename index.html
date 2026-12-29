@@ -2436,8 +2436,8 @@
         ${isLegacy ? `
           <label style="font-size:12px;color:var(--ink-soft);">내 닉네임</label>
           <input id="legacy-nick-input" class="text-input" style="width:100%;margin:4px 0 10px;" placeholder="예: 민지, 하늘, 슬기" maxlength="12" />
-          <label style="font-size:12px;color:var(--ink-soft);">나이 (대화 등급 자동 조절)</label>
-          <input id="legacy-age-input" type="number" inputmode="numeric" min="4" max="99" class="text-input" style="width:100%;margin:4px 0 10px;" placeholder="예: 10, 12, 36" value="${p.age || ''}" />
+          <label style="font-size:12px;color:var(--ink-soft);">나이</label>
+          <input id="legacy-age-input" type="number" inputmode="numeric" min="4" max="99" class="text-input" style="width:100%;margin:4px 0 10px;" placeholder="예: 10" value="${p.age || ''}" />
         ` : ''}
         <label style="font-size:12px;color:var(--ink-soft);">비밀번호 (숫자 4자리)</label>
         <input id="login-pin-input" type="password" inputmode="numeric" maxlength="4" class="text-input" style="width:100%;text-align:center;font-size:24px;letter-spacing:12px;padding:10px;margin:4px 0 6px;" placeholder="••••" autofocus />
@@ -2462,8 +2462,8 @@
         <input id="new-prof-nick" class="text-input" style="width:100%;margin:4px 0 10px;" placeholder="예: 민지, 하늘, 슬기" maxlength="12" />
         <label style="font-size:12px;color:var(--ink-soft);">비밀번호 (숫자 4자리)</label>
         <input id="new-prof-pin" type="password" inputmode="numeric" maxlength="4" class="text-input" style="width:100%;margin:4px 0 10px;text-align:center;font-size:22px;letter-spacing:10px;" placeholder="••••" />
-        <label style="font-size:12px;color:var(--ink-soft);">나이 (나이에 맞춰 대화 등급 자동 조절!)</label>
-        <input id="new-prof-age" type="number" inputmode="numeric" min="4" max="99" class="text-input" style="width:100%;margin:4px 0 4px;" placeholder="예: 10 (10세 이하 기초 · 11~13세 초급 · 14세+ 중급)" />
+        <label style="font-size:12px;color:var(--ink-soft);">나이</label>
+        <input id="new-prof-age" type="number" inputmode="numeric" min="4" max="99" class="text-input" style="width:100%;margin:4px 0 4px;" placeholder="예: 10" />
         <div style="font-size:11px;color:var(--ink-muted);margin-bottom:8px;">로그인한 뒤에도 대화 등급은 언제든 바꿀 수 있어요!</div>
         <div id="new-prof-err" style="font-size:12px;color:#d64545;min-height:18px;margin-bottom:8px;"></div>
         <div style="display:flex;gap:8px;">
