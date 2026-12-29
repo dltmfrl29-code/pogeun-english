@@ -782,10 +782,11 @@
     ];
 
     const ITEM_CATALOG = [
-      { id: 'food', name: '별 사료', desc: '배부름 +35 · 친밀도 +10', price: 20, img: 'item-food.png', pose: 'eat', mood: '🍽️', effect: { hunger: 35, love: 10, msg: '냠냠! 별 사료 정말 맛있어요! 🌟' } },
+      { id: 'food', name: '별 사료', desc: '배부름 +30 · 친밀도 +10', price: 20, img: 'item-food.png', pose: 'eat', mood: '🍽️', effect: { hunger: 30, love: 10, msg: '냠냠! 별 사료 정말 맛있어요! 🌟' } },
       { id: 'treat', name: '딸기 컵케이크', desc: '행복도 +30 · 친밀도 +15', price: 30, img: 'item-treat.png', pose: 'eat', mood: '🍓', effect: { happy: 30, love: 15, msg: '우와! 달콤해서 행복해요! 🧁' } },
       { id: 'toy', name: '털실 공 장난감', desc: '행복도 +35 · 친밀도 +20', price: 40, img: 'item-toy.png', pose: 'play', mood: '♥', effect: { happy: 35, love: 20, msg: '데굴데굴~ 너무 재밌어요! 🧶' } },
       { id: 'bath', name: '거품 목욕 세트', desc: '청결도 +45 · 응가 싹 청소!', price: 30, img: 'item-bath.png', pose: 'stretch', mood: '🫧', effect: { clean: 45, happy: 15, clearPoops: true, msg: '보글보글~ 개운하고 향기로워요! ✨' } },
+      { id: 'supplement', name: '별빛 영양제', desc: '건강도 +30 · 튼튼 관리!', price: 34, img: 'item-supplement.png', pose: 'eat', mood: '🌿', effect: { health: 30, happy: 5, msg: '오독오독! 별빛 영양제 먹고 튼튼해졌어요! ✨' } },
       { id: 'med', name: '비타민 약', desc: '건강도 +45 · 기운 번쩍!', price: 40, img: 'item-med.png', pose: 'stretch', mood: '💪', effect: { health: 45, happy: 10, msg: '으쌰으쌰! 이제 안 아파요! 💊' } },
       { id: 'brush', name: '부드러운 빗', desc: '청결도 +30 · 친밀도 +20', price: 24, img: 'item-brush.png', pose: 'stretch', mood: '✨', effect: { clean: 30, happy: 15, love: 20, msg: '사각사각~ 털이 반짝반짝해졌어요! 🪮' } },
       { id: 'ball', name: '방울 공', desc: '행복도 +40 · 건강도 +15', price: 36, img: 'item-ball.png', pose: 'play', mood: '🎵', effect: { happy: 40, health: 15, love: 15, msg: '딸랑딸랑! 같이 던지고 놀아요! 🎾' } },
@@ -1772,17 +1773,32 @@
               pet.poops = 3;
             } else {
               const dropRate = (100 / 72) * elapsedHrs;
+              const curPoops = pet.poops || 0;
               pet.hunger = Math.max(0, Math.round((pet.hunger ?? 70) - dropRate * 1.1));
               pet.happy = Math.max(0, Math.round((pet.happy ?? 75) - dropRate));
               pet.love = Math.max(0, Math.round((pet.love ?? 50) - dropRate));
-              pet.clean = Math.max(0, Math.round((pet.clean ?? 85) - dropRate * 0.95));
-              pet.health = Math.max(0, Math.round((pet.health ?? 90) - dropRate * 0.85));
-              if (elapsedHrs >= 24) pet.poops = Math.min(3, (pet.poops || 0) + Math.floor(elapsedHrs / 24));
+              // 응가를 안 치우면 청결과 건강이 더 빨리 하락
+              const poopCleanPenalty = curPoops > 0 ? elapsedHrs * curPoops * 1.6 : 0;
+              pet.clean = Math.max(0, Math.round((pet.clean ?? 85) - dropRate * 0.95 - poopCleanPenalty));
+              // 밥을 안 줘서 배부름이 낮거나 응가를 방치하면 건강도 함께 하락
+              const hungerHealthPenalty = pet.hunger <= 30 ? elapsedHrs * (pet.hunger === 0 ? 2.8 : 1.4) : 0;
+              const poopHealthPenalty = curPoops > 0 ? elapsedHrs * curPoops * 1.3 : 0;
+              pet.health = Math.max(0, Math.round((pet.health ?? 90) - dropRate * 0.85 - hungerHealthPenalty - poopHealthPenalty));
+              if (elapsedHrs >= 24) pet.poops = Math.min(3, curPoops + Math.floor(elapsedHrs / 24));
             }
             pet.lastSeenAt = now;
             pet.lastCareDate = today;
             changed = true;
           }
+        }
+
+        // 건강이 50 이하로 떨어지면 자동으로 아픔 상태!
+        if (!pet.sick && (pet.health ?? 90) <= 50) {
+          pet.sick = true;
+          pet.sickMsg = (pet.hunger ?? 70) <= 30
+            ? '배가 너무 고파서 기운이 없고 아파요 🤒'
+            : ((pet.poops || 0) > 0 ? '주변이 지저분해서 몸이 아파요 🤒' : '건강이 떨어져서 아파요 🤒');
+          changed = true;
         }
         alive.push(pet);
       });
@@ -2434,10 +2450,10 @@
         ${pet.sick ? `
           <div class="card" style="background:#fff4f2;border:1.5px solid #f0b5ab;margin-top:8px;">
             <div style="font-size:13.5px;font-weight:800;color:#b83b2a;margin-bottom:4px;">🤒 ${escapeHtml(pet.name)}가 아파요!</div>
-            <div style="font-size:12px;color:#6e433c;margin-bottom:8px;">병원이나 약국에 데려가면 금방 건강해져요.</div>
+            <div style="font-size:12px;color:#6e433c;margin-bottom:8px;">약국은 <strong>50% 확률 완치</strong>(건강 수치 그대로), 병원은 <strong>90% 확률 완치</strong>(건강 90% 회복)!</div>
             <div style="display:flex;gap:8px;">
-              <button type="button" class="btn btn-mint btn-sm" style="flex:1;" data-act="visit-pharmacy">💊 약국 (50P)</button>
-              <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-act="visit-hospital">🏥 병원 (150P)</button>
+              <button type="button" class="btn btn-mint btn-sm" style="flex:1;flex-direction:column;gap:2px;padding:8px 4px;" data-act="visit-pharmacy"><span>💊 약국 (50P)</span><span style="font-size:10px;opacity:0.85;">50% 완치</span></button>
+              <button type="button" class="btn btn-primary btn-sm" style="flex:1;flex-direction:column;gap:2px;padding:8px 4px;" data-act="visit-hospital"><span>🏥 병원 (150P)</span><span style="font-size:10px;opacity:0.85;">90% · 건강 90%</span></button>
             </div>
           </div>
         ` : ''}
@@ -3637,18 +3653,25 @@
         if (!p || !pet) return;
         if (p.points < 50) { showToast('약국(50P)에 갈 포인트가 부족해요! 😅'); return; }
         p.points -= 50;
-        pet.sick = false;
-        pet.sickMsg = '';
-        pet.health = Math.min(100, (pet.health ?? 45) + 35);
-        pet.happy = Math.min(100, (pet.happy ?? 60) + 5);
+        const cured = Math.random() < 0.50;
+        if (cured) {
+          pet.sick = false;
+          pet.sickMsg = '';
+          pet.happy = Math.min(100, (pet.happy ?? 60) + 5);
+          state.petPose = 'stretch';
+          state.petMood = '💊';
+          state.petSpeech = '약 먹고 다행히 나았어요! 건강은 꼭 챙겨 주세요~ 💕';
+          showToast('💊 약 효과 성공! 완치됐어요! (50% · 건강 수치 그대로)');
+        } else {
+          state.petPose = 'sad';
+          state.petMood = '🤒';
+          state.petSpeech = '으음... 아직 조금 아파요. 다시 쉬거나 병원에 가요 😢';
+          showToast('💊 아직 낫지 않았어요! (-50P · 50% 실패, 건강 그대로)');
+        }
         pet.lastSeenAt = Date.now();
         saveCloud(KEYS.profiles, state.profiles);
         saveCloud(KEYS.pets, state.pets);
-        state.petPose = 'stretch';
-        state.petMood = '💊';
-        state.petSpeech = '약 먹고 나았어요! 고마워요~ 💕';
         render();
-        showToast('💊 약국 다녀왔어요! (-50P · 건강 +35)');
         return;
       }
       if (act === 'visit-hospital') {
@@ -3657,19 +3680,27 @@
         if (!p || !pet) return;
         if (p.points < 150) { showToast('병원(150P)에 갈 포인트가 부족해요! 😅'); return; }
         p.points -= 150;
-        pet.sick = false;
-        pet.sickMsg = '';
-        pet.health = 100;
-        pet.happy = Math.min(100, (pet.happy ?? 60) + 20);
-        pet.love = Math.min(100, (pet.love ?? 20) + 15);
+        const cured = Math.random() < 0.90;
+        if (cured) {
+          pet.sick = false;
+          pet.sickMsg = '';
+          pet.health = Math.max(pet.health ?? 0, 90);
+          pet.happy = Math.min(100, (pet.happy ?? 60) + 20);
+          pet.love = Math.min(100, (pet.love ?? 20) + 15);
+          state.petPose = 'play';
+          state.petMood = '💖';
+          state.petSpeech = '병원 다녀와서 건강 90% 회복했어요! 완전 튼튼~ ✨';
+          showToast('🏥 병원 완치 성공! (-150P · 90% 성공, 건강 90%!)');
+        } else {
+          state.petPose = 'sad';
+          state.petMood = '🤒';
+          state.petSpeech = '아직 조금 더 쉬어야 한대요... 조금만 더 돌봐 주세요 🥺';
+          showToast('🏥 아쉽게도 아직 회복 중이에요 (-150P · 10% 실패)');
+        }
         pet.lastSeenAt = Date.now();
         saveCloud(KEYS.profiles, state.profiles);
         saveCloud(KEYS.pets, state.pets);
-        state.petPose = 'play';
-        state.petMood = '💖';
-        state.petSpeech = '병원 다녀와서 완전 튼튼해졌어요! ✨';
         render();
-        showToast('🏥 병원 완치 완료! (-150P · 건강 100!)');
         return;
       }
       if (act === 'start-call') { startLesson(el.dataset.id, false); return; }
